@@ -1,6 +1,6 @@
 # Tervolvasó bemutató: what to do when Milan gives you a new client
 
-This folder is the **self-playing Tervolvasó demo** (1:11, six scenes, plain HTML/JS/CSS, no build).
+This folder is the **self-playing Tervolvasó demo** (1:27, six scenes that follow one item from plan to budget, plain HTML/JS/CSS, no build).
 It is separate from the Tervolvasó program itself (`Ügyfél projektek\tervolvaso`). Do not copy code
 or data from there.
 

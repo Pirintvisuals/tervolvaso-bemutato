@@ -23,22 +23,20 @@ const FIRM = FIRMS[(params.get('c') || '').toLowerCase()] || null;
 const PROJ = 'Minta családi ház, földszint + emelet, zártsorú';
 const PROJ_META = `Tervcsomag: 26 tervlap · Tétellista: ${FIRM ? FIRM.name + ' saját listája' : 'a kivitelező saját listája'}, 230 tétel`;
 
-// tétellista: munkanem, megnevezés, mennyiség, egység, forrás, állapot (k: kiolvasva, m: mérve, s: szabállyal, n: nincs szám)
+// tétellista: munkanem, megnevezés, mennyiség, egység, forrás, állapot (k: kiolvasva, m: mérve, s: szabállyal)
 const LINES = [
-  { mn: 'Földmunka', n: 'Humuszleszedés gépi erővel', q: '58,90', u: 'm³', src: 'É-06 falazási alaprajz', st: 's', why: 'alapterület × 30 cm' },
-  { mn: 'Beton', n: 'Sávalap beton C16/20', q: '33,84', u: 'm³', src: 'S-01 alapozási terv', st: 'k' },
-  { mn: 'Beton', n: 'Betonacél B500B, Ø12', q: '1 284', u: 'kg', src: 'S-03 vasalási kimutatás', st: 'k' },
-  { mn: 'Falazás', n: 'Teherhordó falazat 30 cm', q: '281,6', u: 'm²', src: 'É-06 falazási alaprajz', st: 'm' },
-  { mn: 'Falazás', n: 'Nyílásáthidaló 1,00 m, válaszfalban', q: '7', u: 'db', src: 'É-05 + É-06', st: 'k', id: 'l-ath' },
-  { mn: 'Vakolás', n: 'Belső oldalfalvakolat, gépi', q: '742,8', u: 'm²', src: 'É-06 + metszetek', st: 'm', id: 'l-vak' },
-  { mn: 'Tető', n: 'Hőtükrös tetőfólia a felső tetőn', q: '151,4', u: 'm²', src: 'É-02 tetőfelülnézet', st: 'm' },
-  { mn: 'Tető', n: 'Függő ereszcsatorna', q: '61,20', u: 'm', src: 'É-13 homlokzatok', st: 'm' },
-  { mn: 'Tető', n: 'Hőszigetelt kémény, egy kürtő', q: '7,10', u: 'm', src: 'É-02: „K1 kémény m = 7,10 m”', st: 'k' },
-  { mn: 'Burkolás', n: 'Lábazatburkolat a garázsban', q: '24,90', u: 'm', src: 'É-06 falazási alaprajz', st: 'm' },
-  { mn: 'Hőszigetelés', n: 'Homlokzati EPS 15 cm', q: '251,6', u: 'm²', src: 'É-13 + É-12 rétegrendek', st: 's', why: 'ellenőrizd: oromfalak' },
-  { mn: 'Térburkolat', n: 'Térkő burkolat, zúzalékágyazatra', q: '', u: 'm²', src: '', st: 'n', why: 'a helyszínrajzon nincs megrajzolva' },
+  { mn: 'Földmunka', n: 'Humuszleszedés gépi erővel', q: '58,90', u: 'm³', src: 'É-06', st: 's' },
+  { mn: 'Beton', n: 'Sávalap beton C16/20', q: '33,84', u: 'm³', src: 'S-01', st: 'k' },
+  { mn: 'Beton', n: 'Betonacél B500B, Ø12', q: '1 284', u: 'kg', src: 'S-03', st: 'k', id: 'l-vas' },
+  { mn: 'Falazás', n: 'Teherhordó falazat 30 cm', q: '281,6', u: 'm²', src: 'É-06', st: 'm' },
+  { mn: 'Falazás', n: 'Nyílásáthidaló 1,00 m, válaszfalban', q: '7', u: 'db', src: 'É-05 + É-06', st: 'k' },
+  { mn: 'Vakolás', n: 'Belső oldalfalvakolat, gépi', q: '742,8', u: 'm²', src: 'É-06 + É-09', st: 'm' },
+  { mn: 'Tető', n: 'Hőtükrös tetőfólia a felső tetőn', q: '151,4', u: 'm²', src: 'É-02', st: 'm' },
+  { mn: 'Tető', n: 'Függő ereszcsatorna', q: '61,20', u: 'm', src: 'É-13', st: 'm' },
+  { mn: 'Tető', n: 'Hőszigetelt kémény, egy kürtő', q: '7,10', u: 'm', src: 'É-02', st: 'k' },
+  { mn: 'Hőszigetelés', n: 'Homlokzati EPS 15 cm', q: '251,6', u: 'm²', src: 'É-13 + É-12', st: 's' },
 ];
-const ST = { k: ['ok', 'Kiolvasva'], m: ['ok', 'Mérve'], s: ['warn', 'Ellenőrizd'], n: ['grey', 'Nincs szám'] };
+const ST = { k: ['ok', 'Kiolvasva'], m: ['ok', 'Mérve'], s: ['warn', 'Ellenőrizd'] };
 
 // összevetés egy tervezői költségvetéssel: az összesítő a valós eredmény, a sorok számai módosítva
 const CMP = [
@@ -50,36 +48,127 @@ const CMP = [
   { n: 'Belső oldalfalvakolat', u: 'm²', d: '786,0', p: '742,8', e: '−5,5%', ok: 0, why: 'a nyílások levonása: mérési szabály kérdése' },
 ];
 
-/* rajz: egy földszinti alaprajz kivágása, egyszerűsítve */
+/* =====================================================================
+   A tervlap: egy földszinti falazási alaprajz, egyszerűsítve.
+   Minden cég ugyanezt látja. Méretek méterben, a lap koordinátái px-ben.
+   ===================================================================== */
+const MPX = 40, OX = 120, OY = 96;
+const X = m => OX + m * MPX, Y = m => OY + m * MPX;
 const ROOMS = [
-  { id: 'garazs', x: 20, y: 20, w: 210, h: 180, t: 'Garázs', a: '44,20 m²' },
-  { id: 'szelfogo', x: 230, y: 20, w: 100, h: 90, t: 'Szélfogó', a: '4,60 m²' },
-  { id: 'wc', x: 330, y: 20, w: 60, h: 90, t: 'WC', a: '1,62 m²' },
-  { id: 'furdo', x: 390, y: 20, w: 90, h: 90, t: 'Fürdő', a: '4,20 m²' },
-  { id: 'vendeg', x: 480, y: 20, w: 140, h: 180, t: 'Vendégszoba', a: '11,40 m²' },
-  { id: 'kozl', x: 230, y: 110, w: 250, h: 90, t: 'Közlekedő', a: '8,10 m²' },
-  { id: 'nappali', x: 20, y: 200, w: 330, h: 200, t: 'Nappali–étkező', a: '42,45 m²' },
-  { id: 'konyha', x: 350, y: 200, w: 170, h: 200, t: 'Konyha', a: '16,84 m²' },
-  { id: 'kamra', x: 520, y: 200, w: 100, h: 90, t: 'Kamra', a: '2,49 m²' },
-  { id: 'haztartasi', x: 520, y: 290, w: 100, h: 110, t: 'Háztartási', a: '7,68 m²' },
+  { id: 'nappali', x: 0, y: 4.7, w: 8.6, h: 5.3, t: 'Nappali–étkező', a: '45,58' },
+  { id: 'konyha', x: 8.7, y: 5.7, w: 4.3, h: 4.3, t: 'Konyha', a: '18,49' },
+  { id: 'garazs', x: 0, y: 0, w: 5.9, h: 4.6, t: 'Garázs', a: '27,14' },
+  { id: 'szelfogo', x: 6.0, y: 0, w: 2.6, h: 2.4, t: 'Szélfogó', a: '6,24' },
+  { id: 'kamra', x: 6.0, y: 2.5, w: 2.6, h: 2.1, t: 'Kamra', a: '5,46' },
+  { id: 'kozl', x: 8.7, y: 0, w: 1.7, h: 5.6, t: 'Közl.', a: '9,52' },
+  { id: 'furdo', x: 10.5, y: 0, w: 2.5, h: 2.4, t: 'Fürdő', a: '6,00' },
+  { id: 'haztartasi', x: 10.5, y: 2.5, w: 2.5, h: 3.1, t: 'Háztartási', a: '7,75' },
 ];
-function planSVG(ring = '') {
-  let s = '<svg viewBox="0 0 640 420" role="img" aria-label="Földszinti alaprajz, kivágás">';
-  s += '<rect x="6" y="6" width="628" height="408" fill="#fbfbfc"/>';
-  for (const r of ROOMS) {
-    s += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#fff" stroke="#2b2f3a" stroke-width="5"/>`;
-    s += `<text x="${r.x + r.w / 2}" y="${r.y + r.h / 2 - 4}" text-anchor="middle" font-size="13" fill="#2b2f3a" font-family="system-ui">${r.t}</text>`;
-    s += `<text x="${r.x + r.w / 2}" y="${r.y + r.h / 2 + 13}" text-anchor="middle" font-size="11" fill="#6b7280" font-family="system-ui">${r.a}</text>`;
-  }
-  s += '<rect x="16" y="16" width="608" height="388" fill="none" stroke="#2b2f3a" stroke-width="9"/>';
+const VB = {
+  full: [0, 0, 900, 640],
+  nappali: [40, 250, 450, 320],
+  title: [668, 452, 228, 162],
+  kandallo: [70, 400, 200, 142],
+};
+const fmt = v => v < 1 ? String(Math.round(v * 100)) : v.toFixed(2).replace('.', ',');
+
+function planSVG(o = {}) {
+  const p = o.id || 'pl';
+  const vb = (VB[o.vb] || VB.full).join(' ');
+  const wall = `url(#${p}-h)`;
+  let s = `<svg class="pl" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="É-06 Földszinti falazási alaprajz">
+  <defs><pattern id="${p}-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fde6d2"/><line x1="0" y1="0" x2="0" y2="5" stroke="#e9762b" stroke-width="1.3"/></pattern></defs>
+  <rect x="0" y="0" width="900" height="640" fill="#fff"/>
+  <rect x="10" y="10" width="880" height="620" fill="none" stroke="#222" stroke-width="1.2"/>`;
+  // falak: a teljes alaprajz sraffozva, rá a helyiségek fehéren
+  s += `<rect x="${X(-.3)}" y="${Y(-.3)}" width="${13.6 * MPX}" height="${10.6 * MPX}" fill="${wall}" stroke="#c55a17" stroke-width="1"/>`;
+  for (const r of ROOMS) s += `<rect x="${X(r.x)}" y="${Y(r.y)}" width="${r.w * MPX}" height="${r.h * MPX}" fill="#fff" stroke="#c55a17" stroke-width=".8"/>`;
+  // kiemelések (helyiség-villanás)
+  for (const r of ROOMS) s += `<rect class="rf" id="${p}-rf-${r.id}" x="${X(r.x)}" y="${Y(r.y)}" width="${r.w * MPX}" height="${r.h * MPX}"/>`;
+  // ablakok (külső fal)
+  const winH = (x1, x2, yw) => `<rect x="${X(x1)}" y="${Y(yw)}" width="${(x2 - x1) * MPX}" height="${.3 * MPX}" fill="#fff" stroke="#333" stroke-width=".7"/><line x1="${X(x1)}" y1="${Y(yw + .15)}" x2="${X(x2)}" y2="${Y(yw + .15)}" stroke="#333" stroke-width=".7"/>`;
+  const winV = (xw, y1, y2) => `<rect x="${X(xw)}" y="${Y(y1)}" width="${.3 * MPX}" height="${(y2 - y1) * MPX}" fill="#fff" stroke="#333" stroke-width=".7"/><line x1="${X(xw + .15)}" y1="${Y(y1)}" x2="${X(xw + .15)}" y2="${Y(y2)}" stroke="#333" stroke-width=".7"/>`;
+  s += winH(1.0, 4.0, 10) + winH(5.0, 7.6, 10) + winH(9.6, 11.6, 10) + winV(-.3, 6.0, 8.4) + winV(13, 6.6, 8.2) + winV(13, .8, 1.6) + winH(11.2, 12.4, -.3);
+  // garázskapu (szaggatott)
+  s += `<rect x="${X(.8)}" y="${Y(-.3)}" width="${4.2 * MPX}" height="${.3 * MPX}" fill="#fff"/><line x1="${X(.8)}" y1="${Y(-.15)}" x2="${X(5)}" y2="${Y(-.15)}" stroke="#333" stroke-width=".8" stroke-dasharray="5 3"/>`;
+  // ajtók: nyílás + szárny + ív
+  const doorV = (x1, x2, y1, y2, toRight) => {
+    const w = (y2 - y1) * MPX, hx = toRight ? X(x2) : X(x1), dir = toRight ? 1 : -1;
+    return `<rect x="${X(x1)}" y="${Y(y1)}" width="${(x2 - x1) * MPX}" height="${w}" fill="#fff"/><line x1="${hx}" y1="${Y(y1)}" x2="${hx + dir * w}" y2="${Y(y1)}" stroke="#333" stroke-width=".8"/><path d="M${hx + dir * w} ${Y(y1)} A${w} ${w} 0 0 ${toRight ? 1 : 0} ${hx} ${Y(y2)}" fill="none" stroke="#333" stroke-width=".6"/>`;
+  };
+  const doorH = (x1, x2, y1, y2, down) => {
+    const w = (x2 - x1) * MPX, hy = down ? Y(y2) : Y(y1), dir = down ? 1 : -1;
+    return `<rect x="${X(x1)}" y="${Y(y1)}" width="${w}" height="${(y2 - y1) * MPX}" fill="#fff"/><line x1="${X(x1)}" y1="${hy}" x2="${X(x1)}" y2="${hy + dir * w}" stroke="#333" stroke-width=".8"/><path d="M${X(x1)} ${hy + dir * w} A${w} ${w} 0 0 ${down ? 0 : 1} ${X(x2)} ${hy}" fill="none" stroke="#333" stroke-width=".6"/>`;
+  };
+  s += doorH(6.7, 7.7, -.3, 0, true);                                    // bejárat
+  s += doorV(8.6, 8.7, .8, 1.7, true) + doorV(8.6, 8.7, 4.75, 5.55, false); // szélfogó→közl, közl→nappali
+  s += doorV(10.4, 10.5, .7, 1.45, true) + doorV(10.4, 10.5, 3.4, 4.15, true);
+  s += doorH(8.9, 9.8, 5.6, 5.7, true) + doorH(6.4, 7.15, 2.4, 2.5, true) + doorV(5.9, 6.0, 3.3, 4.2, false);
+  // lépcső a közlekedőben
+  for (let i = 0; i < 9; i++) s += `<line x1="${X(8.8)}" y1="${Y(2.2 + i * .28)}" x2="${X(10.3)}" y2="${Y(2.2 + i * .28)}" stroke="#666" stroke-width=".5"/>`;
   // kandalló a nappaliban
-  s += '<rect x="44" y="330" width="46" height="46" fill="#e5e7eb" stroke="#2b2f3a" stroke-width="2"/><text x="67" y="358" text-anchor="middle" font-size="11" fill="#2b2f3a" font-family="system-ui">K</text>';
-  if (ring === 'nappali') {
-    s += '<rect class="ring" x="12" y="192" width="346" height="216" rx="6" fill="none"/>';
-    s += '<text class="ring ringt" x="185" y="186" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor" font-family="system-ui">kerület 27,80 m × belmagasság 2,76 m</text>';
+  s += `<rect x="${X(.35)}" y="${Y(8.85)}" width="${MPX}" height="${MPX}" fill="#e6e6e6" stroke="#333" stroke-width=".8"/><circle cx="${X(.85)}" cy="${Y(9.35)}" r="9" fill="none" stroke="#333" stroke-width=".8"/>`;
+  s += `<circle class="ring" id="${p}-kand" cx="${X(.85)}" cy="${Y(9.35)}" r="34"/>`;
+  // ajtójelek
+  const tag = (x, y, t) => `<text x="${x}" y="${y}" class="pt-s" text-anchor="middle">${t}</text>`;
+  s += tag(X(7.2), Y(.55), '100/210') + tag(X(8.15), Y(5.15), '90/210') + tag(X(9.35), Y(6.05), '90/210') + tag(X(2.5), Y(10.75), '300/150') + tag(X(6.3), Y(10.75), '260/150');
+  // helyiségnevek
+  for (const r of ROOMS) {
+    const cx = X(r.x + r.w / 2), cy = Y(r.y + r.h / 2) + (r.id === 'kozl' ? -40 : 0);
+    s += `<text x="${cx}" y="${cy - 2}" class="pt-r" text-anchor="middle">${r.t}</text><text x="${cx}" y="${cy + 11}" class="pt-a" text-anchor="middle">A= ${r.a} m²</text>`;
   }
-  if (ring === 'kandallo') s += '<circle class="ring" cx="67" cy="353" r="40" fill="none"/>';
+  // méretláncok
+  const tick = (x, y) => `<line x1="${x - 4}" y1="${y + 4}" x2="${x + 4}" y2="${y - 4}" stroke="#222" stroke-width="1"/>`;
+  const chainH = (pts, y, ids = {}) => {
+    let c = `<line x1="${X(pts[0]) - 6}" y1="${y}" x2="${X(pts[pts.length - 1]) + 6}" y2="${y}" stroke="#222" stroke-width=".6"/>`;
+    pts.forEach((v, i) => {
+      c += tick(X(v), y) + `<line x1="${X(v)}" y1="${y - 6}" x2="${X(v)}" y2="${y + 6}" stroke="#999" stroke-width=".4"/>`;
+      if (i) { const m = (X(v) + X(pts[i - 1])) / 2, id = ids[i]; c += `${id ? `<rect class="dhl" id="${p}-${id}-b" x="${m - 19}" y="${y - 15}" width="38" height="13" rx="2"/>` : ''}<text x="${m}" y="${y - 4}" class="pt-d${id ? ' dv' : ''}"${id ? ` id="${p}-${id}"` : ''} text-anchor="middle">${fmt(v - pts[i - 1])}</text>`; }
+    });
+    return c;
+  };
+  const chainV = (pts, x, ids = {}) => {
+    let c = `<line x1="${x}" y1="${Y(pts[0]) - 6}" x2="${x}" y2="${Y(pts[pts.length - 1]) + 6}" stroke="#222" stroke-width=".6"/>`;
+    pts.forEach((v, i) => {
+      c += tick(x, Y(v)) + `<line x1="${x - 6}" y1="${Y(v)}" x2="${x + 6}" y2="${Y(v)}" stroke="#999" stroke-width=".4"/>`;
+      if (i) { const m = (Y(v) + Y(pts[i - 1])) / 2, id = ids[i]; c += `${id ? `<rect class="dhl" id="${p}-${id}-b" x="${x - 17}" y="${m - 19}" width="13" height="38" rx="2"/>` : ''}<text x="${x - 5}" y="${m}" class="pt-d${id ? ' dv' : ''}"${id ? ` id="${p}-${id}"` : ''} text-anchor="middle" transform="rotate(-90 ${x - 5} ${m})">${fmt(v - pts[i - 1])}</text>`; }
+    });
+    return c;
+  };
+  s += chainH([-.3, 0, 5.9, 6.0, 8.6, 8.7, 10.4, 10.5, 13.0, 13.3], Y(-.3) - 24) + chainH([-.3, 13.3], Y(-.3) - 46);
+  s += chainH([-.3, 0, 8.6, 8.7, 13.0, 13.3], Y(10.3) + 28, { 2: 'd860' }) + chainH([-.3, 13.3], Y(10.3) + 50);
+  s += chainV([-.3, 0, 4.6, 4.7, 10.0, 10.3], X(-.3) - 24, { 4: 'd530' }) + chainV([-.3, 10.3], X(-.3) - 46);
+  // a nappali kiemelése
+  s += `<rect class="hlr" id="${p}-hl-nappali" x="${X(0)}" y="${Y(4.7)}" width="${8.6 * MPX}" height="${5.3 * MPX}"/>`;
+  // északjel
+  s += `<g transform="translate(830 70)"><circle r="18" fill="none" stroke="#222" stroke-width=".8"/><path d="M0 -16 L6 8 L0 3 L-6 8z" fill="#222"/><text y="-22" class="pt-s" text-anchor="middle">É</text></g>`;
+  // megjegyzés
+  s += `<text x="690" y="150" class="pt-n">MEGJEGYZÉS:</text><text x="690" y="166" class="pt-s" text-anchor="start">- A falszerkezetek hőszigetelés nélkül</text><text x="690" y="178" class="pt-s" text-anchor="start">  vannak beméretezve.</text><text x="690" y="194" class="pt-s" text-anchor="start">- Belmagasság: 2,76 m (lásd É-09).</text>`;
+  // szövegmező
+  const tb = 'stroke="#222" stroke-width=".8"';
+  s += `<g class="tb"><rect x="680" y="462" width="204" height="160" fill="#fff" ${tb}/>
+    <text x="782" y="478" class="pt-s" text-anchor="middle">zártsorú, földszint + emeletes családi ház</text>
+    <line x1="680" y1="486" x2="884" y2="486" ${tb}/><text x="686" y="498" class="pt-k">Építési hely:</text><rect x="740" y="491" width="136" height="9" fill="#d9d9d9"/>
+    <line x1="680" y1="506" x2="884" y2="506" ${tb}/><text x="686" y="518" class="pt-k">Építész:</text><rect x="726" y="511" width="70" height="9" fill="#d9d9d9"/><text x="800" y="518" class="pt-k">Építtető:</text><rect x="838" y="511" width="40" height="9" fill="#d9d9d9"/>
+    <line x1="680" y1="528" x2="884" y2="528" ${tb}/><text x="686" y="542" class="pt-k">Terv:</text><text x="716" y="542" class="pt-s" text-anchor="start">Minta családi ház</text>
+    <line x1="680" y1="552" x2="884" y2="552" ${tb}/><line x1="830" y1="552" x2="830" y2="622" ${tb}/>
+    <text x="755" y="578" class="pt-t" text-anchor="middle">Földszinti falazási</text><text x="755" y="593" class="pt-t" text-anchor="middle">alaprajz</text><text x="755" y="611" class="pt-s" text-anchor="middle">M1:100</text>
+    <text x="857" y="594" class="pt-big" text-anchor="middle">É-06</text></g>
+    <rect class="ring sq" id="${p}-tb" x="674" y="456" width="216" height="172" rx="6"/>`;
   return s + '</svg>';
+}
+function zoomTo(svg, name, ms = 1200) {
+  if (!svg) return;
+  const b = VB[name], vb = svg.viewBox.baseVal, a = [vb.x, vb.y, vb.width, vb.height];
+  if (SHOT || ms === 0) { svg.setAttribute('viewBox', b.join(' ')); return; }
+  const t0 = performance.now();
+  const step = now => {
+    let k = Math.min(1, (now - t0) / ms);
+    k = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    svg.setAttribute('viewBox', a.map((v, i) => (v + (b[i] - v) * k).toFixed(1)).join(' '));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 /* =====================================================================
@@ -105,7 +194,7 @@ const who = (cap = false) => FIRM
 const content = $('#content'), sceneEl = $('#scene'), cursor = $('#cursor'), scroller = $('#scroller');
 
 function cursorTo(elm, dx = .5, dy = .5, instant = false) {
-  if (!elm) return;
+  if (!elm || !elm.offsetParent) return;
   const cr = content.getBoundingClientRect(), r = elm.getBoundingClientRect();
   const x = r.left - cr.left + r.width * dx, y = r.top - cr.top + r.height * dy;
   if (instant) cursor.style.transition = 'none';
@@ -138,20 +227,30 @@ function follow(elm) {
 }
 const on = e => e && e.classList.add('on');
 const off = e => e && e.classList.remove('on');
+// reflektor: minden más elsötétül, a kiemelt rész látszik
+function spot(elm) {
+  $$('.spot').forEach(e => e.classList.remove('spot'));
+  if (elm) { elm.classList.add('spot'); follow(elm); }
+}
+// nagy főcím a képernyő fölött
+const headEl = $('#headline');
+function say(title, sub = '') {
+  $('#ht').textContent = title; $('#hs').textContent = sub;
+  headEl.classList.remove('in'); headEl.offsetHeight; headEl.classList.add('in');
+}
 
 /* =====================================================================
    Jelenetek. Mindegyik: html() és events(): [[ms, fn], ...]
    ===================================================================== */
 const NAV = [
   { t: 'Tervlapok', cnt: '26' },
-  { t: 'Mennyiségek', cnt: '140' },
+  { t: 'Mennyiségek', cnt: '230' },
   { t: 'Ellenőrizd', cnt: '2', warn: 1 },
-  { t: 'Költségvetés', cnt: '230' },
   { t: 'Összevetés', cnt: '86' },
 ];
 const SC = [];
 
-/* ---------- 1. Tervlapok ---------- */
+/* ---------- 1. Tervcsomag ---------- */
 const FILES = [
   ['PDF', 'É-02 Helyszínrajz, tetőfelülnézet.pdf', '0,9 MB'], ['PDF', 'É-05 Földszinti alaprajz.pdf', '1,2 MB'],
   ['PDF', 'É-06 Földszinti falazási alaprajz.pdf', '1,1 MB'], ['PDF', 'É-07 Emeleti alaprajz.pdf', '1,0 MB'],
@@ -159,21 +258,19 @@ const FILES = [
   ['PDF', 'S-01 … S-06 Statika.pdf', '3,1 MB'], ['XLSX', 'Tétellista.xlsx', '64 KB'],
 ];
 SC.push({
-  name: 'Tervlapok', nav: 0, dur: 9000,
-  cap: 'A tervcsomagot behúzzák a programba. Szétválogatja a lapokat: alaprajz, falazási terv, metszet, homlokzat, rétegrend, statika.',
+  name: 'Tervcsomag', nav: 0, dur: 10000,
   html: () => `
-  <div class="view-head"><div><h2>Tervlapok</h2><p>A teljes tervcsomag egyben érkezik, PDF-ben. A program felismeri, melyik lap micsoda, és mit lehet róla leolvasni.</p></div></div>
   <div class="grid g2">
-    <div class="card"><div class="card-h"><h3>Tervcsomag</h3><span class="chip grey" id="fchip">Várakozik</span></div>
+    <div class="card sp" id="c-in"><div class="card-h"><h3>Tervcsomag</h3><span class="chip grey" id="fchip">Várakozik</span></div>
       <div class="card-b"><div class="dz" id="dz"><div class="dz-t">Húzza ide a tervcsomagot</div>
         <div class="folder" id="folder"><svg width="34" height="28" viewBox="0 0 34 28"><path d="M2 5a3 3 0 0 1 3-3h8l3 4h13a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#e8b94c" stroke="#b78a1d" stroke-width="1.5"/></svg><span>Minta családi ház, tervek</span></div>
         <div class="files">${FILES.map(([k, n, s]) => `<div class="file"><span class="ficon ${k === 'PDF' ? 'fp' : 'fx'}">${k}</span>${n}<span class="fsize">${s}</span></div>`).join('')}</div>
       </div></div></div>
-    <div class="card"><div class="card-h"><h3>Felismert lapok</h3><span class="chip grey" id="rchip">Átnézés előtt</span></div>
+    <div class="card sp" id="c-rec"><div class="card-h"><h3>Felismert lapok</h3><span class="chip grey" id="rchip">Átnézés előtt</span></div>
       <div class="card-b">
-        <div class="rec rv"><span class="chip">Építészet</span><div><b>14 tervlap</b><span class="d">alaprajzok, falazási tervek, 6 metszet, 4 homlokzat, tetőfelülnézet</span></div><div class="thumb">${planSVG()}</div></div>
-        <div class="rec rv"><span class="chip">Rétegrendek</span><div><b>É-12</b><span class="d">12 fal-, padló- és tetőrétegrend, vastagságokkal</span></div></div>
-        <div class="rec rv"><span class="chip">Statika</span><div><b>6 tervlap</b><span class="d">alapozás, vasalási kimutatások: kilóra leolvasható</span></div></div>
+        <div class="rec rv"><span class="chip">Építészet</span><div><b>14 tervlap</b><span class="d">alaprajzok, falazási tervek, metszetek, homlokzatok</span></div><div class="thumb">${planSVG({ id: 'th' })}</div></div>
+        <div class="rec rv"><span class="chip">Rétegrendek</span><div><b>É-12</b><span class="d">fal-, padló- és tetőrétegrendek, vastagságokkal</span></div></div>
+        <div class="rec rv"><span class="chip">Statika</span><div><b>6 tervlap</b><span class="d">alapozás, vasalási kimutatások</span></div></div>
         <div class="rec rv"><span class="chip">Tétellista</span><div><b>Tétellista.xlsx</b><span class="d">230 tétel, ${who()} saját bontásában</span></div></div>
         <div class="prog"><i id="prog"></i></div>
       </div></div>
@@ -181,173 +278,175 @@ SC.push({
   events: () => {
     const f = $$('.file'), r = $$('.rec');
     return [
-      [0, () => { const d = dzPoint(); cursorXY(d.x + 220, d.y - 140, true); }],
+      [0, () => { say('Behúzzák a teljes tervcsomagot', `A tervek PDF-ben, mellé ${who()} saját tétellistája Excelben.`); const d = dzPoint(); cursorXY(d.x + 220, d.y - 140, true); }],
       [500, () => { on($('#folder')); $('#dz').classList.add('has'); const d = dzPoint(); cursorXY(d.x, d.y); }],
       [1400, () => { $('#fchip').textContent = 'Feltöltve'; $('#fchip').className = 'chip ok'; }],
       [1600, () => cursorHide()],
       ...f.map((x, i) => [1700 + i * 170, () => on(x)]),
-      [3500, () => { $('#rchip').textContent = 'Átnézi'; $('#rchip').className = 'chip warn'; $('#prog').style.width = '100%'; }],
-      [3900, () => on(r[0])], [4800, () => on(r[1])], [5700, () => on(r[2])], [6600, () => on(r[3])],
-      [7500, () => { $('#rchip').textContent = 'Felismerve'; $('#rchip').className = 'chip ok'; setProj(); }],
+      [4000, () => { say('A program szétválogatja a lapokat', 'Tudja, melyik az alaprajz, a metszet, a statika, és mit lehet leolvasni róluk.'); spot($('#c-rec')); $('#rchip').textContent = 'Átnézi'; $('#rchip').className = 'chip warn'; $('#prog').style.width = '100%'; }],
+      [4400, () => on(r[0])], [5300, () => on(r[1])], [6200, () => on(r[2])], [7100, () => on(r[3])],
+      [8000, () => { $('#rchip').textContent = 'Felismerve'; $('#rchip').className = 'chip ok'; setProj(); }],
     ];
   },
 });
 
-/* ---------- 2. Mennyiségek ---------- */
+/* ---------- 2. Egy tétel útja ---------- */
+SC.push({
+  name: 'Egy tétel útja', nav: 1, dur: 26000,
+  html: () => `
+  <div class="card irow sp" id="irow">
+    <div class="irow-l"><span class="irow-k">${who(true)} tétellistája · Vakolás</span><b>Belső oldalfalvakolat, gépi</b></div>
+    <div class="irow-q"><span class="qbox" id="iq">?</span><span class="u">m²</span></div>
+    <div class="irow-s" id="isrc"><span class="muted">Forrás: még nincs</span></div>
+  </div>
+  <div class="g-tl">
+    <div class="card sheet sp" id="sheet"><div class="card-h"><h3 id="sh-t">Tervlap</h3><span class="chip grey" id="sh-c">keresi</span></div><div class="planwrap" id="mplan">${planSVG({ id: 'mp' })}</div></div>
+    <div class="card calc" id="calc"><div class="card-h"><h3>Így számolja</h3><span class="chip grey">kerület × belmagasság</span></div>
+      <div class="crows">
+        <div class="crow2 rv sp" id="cr1"><b>Nappali–étkező</b><span>(8,60 + 5,30) × 2 = 27,80 m</span><span>× 2,76 m</span><em>76,7 m²</em></div>
+        <div class="crow2 rv" id="cr2"><b>Konyha</b><span>(4,30 + 4,30) × 2 = 17,20 m</span><span>× 2,76 m</span><em>47,5 m²</em></div>
+        <div class="crow2 rv" id="cr3"><b>Garázs</b><span>(5,90 + 4,60) × 2 = 21,00 m</span><span>× 2,76 m</span><em>58,0 m²</em></div>
+        <div class="crow2 rv more" id="cr4">… és még 19 helyiség, két szinten</div>
+      </div>
+      <div class="csum sp" id="csum">
+        <div class="rv" id="cs1"><span>Falfelület összesen</span><b>844,2 m²</b></div>
+        <div class="rv" id="cs2"><span>Ajtók, ablakok levonva</span><b>−101,4 m²</b></div>
+        <div class="rv tot" id="cs3"><span>Belső oldalfalvakolat</span><b>742,8 m²</b></div>
+      </div>
+      <p class="rule rv" id="rule">Belmagasság: 2,76 m, az É-09 metszetről. A 0,5 m²-nél nagyobb nyílások levonva: ${who()} mérési szabálya szerint állítható.</p>
+    </div>
+  </div>`,
+  events: () => {
+    const svg = $('#mplan svg'), P = id => $('#mp-' + id);
+    const order = ['konyha', 'garazs', 'szelfogo', 'kamra', 'kozl', 'furdo', 'haztartasi', 'nappali'];
+    return [
+      [0, () => { say('Vegyünk egy sort a tétellistájukból', 'Belső oldalfalvakolat. A mennyiség üres: ezt kell kiszámolni a tervekből.'); spot($('#irow')); }],
+      [3800, () => { say('Megkeresi a tervlapot, ahol a falak méretezve vannak', 'É-06 Földszinti falazási alaprajz, a tervező szövegmezőjével.'); spot($('#sheet')); $('#sh-t').textContent = 'É-06 Földszinti falazási alaprajz'; $('#sh-c').textContent = 'megtalálta'; $('#sh-c').className = 'chip ok'; }],
+      [5000, () => on(P('tb'))],
+      [7600, () => { off(P('tb')); say('Leolvassa a helyiség méreteit a rajzról', 'Nappali–étkező: 8,60 m × 5,30 m, a méretláncokról.'); zoomTo(svg, 'nappali'); }],
+      [8900, () => { on(P('hl-nappali')); }],
+      [9600, () => { on(P('d860')); on(P('d860-b')); }],
+      [10300, () => { on(P('d530')); on(P('d530-b')); }],
+      [12000, () => { say('Kiszámolja a falfelületet', 'A fal hossza körben × belmagasság. A belmagasság az É-09 metszetről jön.'); on($('#cr1')); spot($('#cr1')); }],
+      [15200, () => { say('Így végigmegy minden helyiségen', '22 helyiség, két szinten: ugyanaz a szabály, rajzról mérve.'); spot($('#calc')); zoomTo(svg, 'full'); off(P('hl-nappali')); [P('d860'), P('d860-b'), P('d530'), P('d530-b')].forEach(off); }],
+      ...order.map((id, i) => [15800 + i * 260, () => { on(P('rf-' + id)); }]),
+      [16300, () => on($('#cr2'))], [16900, () => on($('#cr3'))], [17500, () => on($('#cr4'))],
+      [18200, () => order.forEach(id => off(P('rf-' + id)))],
+      [18600, () => { say('Levonja az ajtókat és ablakokat', 'A cég saját mérési szabálya szerint.'); spot($('#csum')); on($('#cs1')); }],
+      [19500, () => on($('#cs2'))], [20400, () => { on($('#cs3')); on($('#rule')); }],
+      [22000, () => {
+        say('A szám beíródik a sorba, a forrással együtt', '742,8 m², É-06 + É-09. Bármikor visszanézhető, honnan jött.');
+        $('#iq').textContent = '742,8'; $('#iq').classList.add('set');
+        $('#isrc').innerHTML = '<span class="src">É-06 falazási alaprajz</span><span class="src">É-09 metszet</span><span class="chip ok">Mérve</span>';
+        spot($('#irow'));
+      }],
+    ];
+  },
+});
+
+/* ---------- 3. Mind a 230 tétel ---------- */
 function lineRow(l, i) {
   const [c, t] = ST[l.st];
   return `<tr class="bl-r" id="${l.id || 'r' + i}"><td class="bl-n"><span class="mn">${l.mn}</span>${l.n}</td>
-    <td class="bl-q"><span class="qv">${l.q || '–'}</span> <span class="u">${l.u}</span></td>
-    <td class="bl-s">${l.src ? `<span class="src">${l.src}</span>` : `<span class="why">${l.why}</span>`}${l.src && l.why ? `<span class="why">${l.why}</span>` : ''}</td>
+    <td class="bl-q"><span class="qv">${l.q}</span> <span class="u">${l.u}</span></td>
+    <td class="bl-s"><span class="src">${l.src}</span></td>
     <td class="bl-c"><span class="chip ${c}">${t}</span></td></tr>`;
 }
-function srcModal() {
-  return `
-  <div class="modal-bg" id="mbg"></div>
-  <div class="modal" id="modal" role="dialog" aria-label="Forrás">
-    <div class="modal-h"><b>Forrás: Belső oldalfalvakolat, 742,8 m²</b><button class="btn btn-sm" id="mclose">Bezár</button></div>
-    <div class="src-grid">
-      <div class="src-l">
-        <div class="pane"><h4>Így számolta</h4>
-          <table>
-            <tr><th>Helyiség</th><th>Kerület</th><th>Belmagasság</th><th>Felület</th></tr>
-            <tr id="vr1"><td>Nappali–étkező</td><td class="v">27,80 m</td><td>2,76 m</td><td class="v">76,7 m²</td></tr>
-            <tr><td>Konyha</td><td class="v">17,20 m</td><td>2,76 m</td><td class="v">47,5 m²</td></tr>
-            <tr><td>Garázs</td><td class="v">32,01 m</td><td>2,76 m</td><td class="v">88,3 m²</td></tr>
-            <tr><td colspan="3" class="muted">… további 19 helyiség, két szinten</td><td></td></tr>
-          </table></div>
-        <div class="src-sum" id="ssum">
-          <div class="cnt3 rv" id="s1">22 helyiség<b>285,4 m</b></div><div class="cnt3 rv" id="s2">Nyílások levonva<b>−101,4 m²</b></div>
-          <span class="chip ok verdict" id="verdict">Mérve a falazási alaprajzon</span></div>
-        <p class="rule rv" id="rule">Mérési szabály: a 0,5 m²-nél nagyobb nyílások levonva. ${who(true)} szabályára átállítható.</p>
-      </div>
-      <div class="pane"><h4>É-06 Földszinti falazási alaprajz · kivágás</h4><div class="planwrap" id="mplan">${planSVG('nappali')}</div></div>
-    </div>
-  </div>`;
-}
 SC.push({
-  name: 'Mennyiségek', nav: 1, dur: 17000,
-  cap: 'A tétellista sorai sorra megkapják a mennyiséget. Mindegyik mellett ott a forrás: melyik tervlapról, kiolvasva vagy lemérve. Egy kattintás, és a rajzon látszik, honnan jön.',
+  name: 'Mind a 230 tétel', nav: 1, dur: 17000,
   html: () => `
-  <div class="view-head"><div><h2>Mennyiségek</h2><p>${who(true)} tétellistáján, a saját sorrendjében. Ahol a terv nem ad számot, ott a sor üres marad, és megírja, miért.</p></div>
-    <div class="tally"><span class="chip ok" id="t-done">0 kész</span><span class="chip warn" id="t-chk">0 ellenőrizd</span><span class="chip grey" id="t-no">0 nincs szám</span></div></div>
-  <div class="card"><table class="bl"><thead><tr><th>Tétel</th><th class="r">Mennyiség</th><th>Forrás</th><th></th></tr></thead>
-    <tbody>${LINES.map(lineRow).join('')}</tbody></table>
-    <div class="bl-more muted">… további 218 tétel</div></div>
-  ${srcModal()}`,
+  <div class="view-head"><div><h2>Mennyiségek</h2><p>${who(true)} tétellistáján, a saját sorrendjében.</p></div>
+    <div class="vh-r"><span class="chip ok" id="cnt">0 / 230 tétel</span><button class="btn btn-primary sp" id="bxl2" tabindex="-1">Költségvetés letöltése (Excel)</button></div></div>
+  <div class="g-list">
+    <div class="card"><table class="bl"><thead><tr><th>Tétel</th><th class="r">Mennyiség</th><th>Forrás</th><th></th></tr></thead>
+      <tbody>${LINES.map(lineRow).join('')}</tbody></table>
+      <div class="bl-more muted">… és még 220 tétel</div></div>
+    <div class="card det sp" id="det">
+      <div class="det-empty" id="dempty">Kattintson egy sorra: itt látszik, honnan jön a szám.</div>
+      <div class="det-b" id="detb">
+        <div class="det-k"><span class="chip ok">Kiolvasva</span><span class="muted">Beton · S-03 vasalási kimutatás</span></div>
+        <h3>Betonacél B500B, Ø12</h3>
+        <div class="det-q"><span>Mennyiség a tervlapokból</span><b>1 284 kg</b><span>Ennyire biztos: <strong>98%</strong></span></div>
+        <p class="det-w"><b>Honnan jön:</b> az S-03 lap vasalási kimutatásának összesítő sora, Ø12: 1 284 kg. Nem mérés: a statikus írta ki, a program leolvasta.</p>
+        <div class="det-src"><span class="src">S-03 Vasalási kimutatás</span><span class="src">S-01 Alapozási terv</span></div>
+        <div class="det-a"><button class="btn btn-primary" id="dok" tabindex="-1">Jóváhagyom (1 284)</button><button class="btn" tabindex="-1">Saját szám</button></div>
+        <div class="det-st" id="dst">Még nincs jóváhagyva.</div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"><span class="ficon fx">XLSX</span><div><b>Árazatlan költségvetés.xlsx</b><span>230 tétel, ${who()} sorrendjében · az egységárak oszlopa üres</span></div></div>`,
   events: () => {
-    const rows = $$('.bl-r'), modal = $('#modal'), bg = $('#mbg'), vak = $('#l-vak');
-    let k = 0, c = 0, n = 0;
-    const fill = (r, i) => () => {
-      r.classList.add('on');
-      const st = LINES[i].st; if (st === 'n') n++; else if (st === 's') c++; else k++;
-      $('#t-done').textContent = k + ' kész'; $('#t-chk').textContent = c + ' ellenőrizd'; $('#t-no').textContent = n + ' nincs szám';
-    };
+    const rows = $$('.bl-r'), N = [23, 46, 69, 92, 115, 138, 161, 184, 207, 230];
     return [
-      ...rows.map((r, i) => [400 + i * 450, fill(r, i)]),
-      [6200, () => { follow(vak); cursorTo($('.src', vak), .5, .6); }],
-      [7100, () => press(() => { scroller.scrollTop = 0; on(bg); on(modal); })],
-      [7800, () => { cursorTo($('#mplan'), .3, .55); on($('.ring', modal)); $$('#mplan .ring').forEach(on); }],
-      [8900, () => { cursorTo($('#vr1 .v'), .4, .6); $('#vr1').classList.add('hl'); on($('#s1')); }],
-      [10100, () => { on($('#s2')); }],
-      [11000, () => { follow($('#ssum')); on($('#verdict')); }],
-      [12100, () => { on($('#rule')); follow($('#rule')); }],
-      [14400, () => cursorTo($('#mclose'))],
-      [15300, () => press(() => { off(modal); off(bg); cursorHide(); })],
+      [0, () => say('Ugyanígy végigmegy mind a 230 soron', `${who(true)} tétellistáján, a saját sorrendjükben, a saját megnevezéseikkel.`)],
+      ...rows.map((r, i) => [500 + i * 260, () => { r.classList.add('on'); $('#cnt').textContent = N[i] + ' / 230 tétel'; }]),
+      [4600, () => { say('Minden számnál ott, honnan jön', 'Melyik tervlapról, milyen képlettel, és mennyire biztos.'); cursorTo($('#l-vas .bl-n'), .4, .6); }],
+      [5700, () => press(() => { $('#l-vas').classList.add('sel'); $('#dempty').style.display = 'none'; on($('#detb')); spot($('#det')); })],
+      [9200, () => { say('A végső szó a kollégáé', 'Jóváhagyja a program számát, vagy beírja a sajátját.'); cursorTo($('#dok')); }],
+      [10400, () => press(() => { $('#dok').classList.add('done'); $('#dok').textContent = '✓ Jóváhagyva'; $('#dst').textContent = 'Jóváhagyva: 1 284 kg.'; })],
+      [12300, () => { say('Egy kattintás, és kész az árazatlan költségvetés', 'Excelben, a saját tételeikkel. Az egységárakat a kolléga írja be.'); spot($('#bxl2')); cursorTo($('#bxl2')); }],
+      [13500, () => press(() => { spot(null); on($('#toast')); })],
+      [15500, () => cursorHide()],
     ];
   },
 });
 
-/* ---------- 3. Ellenőrizd ---------- */
+/* ---------- 4. Ellenőrizd ---------- */
 SC.push({
   name: 'Ellenőrizd', nav: 2, dur: 13000,
-  cap: 'Amit a tervek mutatnak, de a tétellistából hiányzik, és ahol a tervlapok ellentmondanak egymásnak, azt külön jelzi, forrással. A döntés a kollégáé.',
   html: () => `
-  <div class="view-head"><div><h2>Ellenőrizd</h2><p>Itt szokott pénz elfolyni: ami kimarad az ajánlatból, és ami a tervben kétféleképpen szerepel.</p></div>
-    <div class="tally"><span class="chip warn" id="t-wait">2 vár</span></div></div>
   <div class="hcards">
-    <div class="card hcard rv" id="h1"><div class="hc-top"><span class="pb">Kimaradt</span><h3>Kandalló: a tervekben szerepel, a tétellistában nincs sora</h3></div>
+    <div class="card hcard rv sp" id="h1"><div class="hc-top"><span class="pb">Kimaradt</span><h3>Kandalló: a tervekben szerepel, a tétellistában nincs sora</h3></div>
       <div class="hc-g"><div>
-        <blockquote><span class="mono">É-05 Földszinti alaprajz: kandalló a nappaliban</span><br><span class="mono">S-01 Alapozási terv: „Kandalló alap 1,20 × 1,95 m”</span><br><span class="mono">G-01 Szellőzés: égési levegő a kandallóhoz</span></blockquote>
-        <div class="srcline">Forrás: É-05, S-01, G-01 · három lapon, egymástól függetlenül</div>
+        <blockquote><span class="mono">É-06 Falazási alaprajz: kandalló a nappaliban</span><br><span class="mono">S-01 Alapozási terv: „Kandalló alap 1,20 × 1,95 m”</span><br><span class="mono">G-01 Szellőzés: égési levegő a kandallóhoz</span></blockquote>
+        <div class="srcline">Forrás: É-06, S-01, G-01 · három lapon, egymástól függetlenül</div>
         <div class="hc-act"><button class="btn btn-sm" data-act="ok" tabindex="-1">Felveszem a tételt</button><button class="btn btn-sm" data-act="no" tabindex="-1">Nem kell</button></div>
-      </div><div class="mini planwrap" id="kplan">${planSVG('kandallo')}</div></div></div>
-    <div class="card hcard rv" id="h2"><div class="hc-top"><span class="pb m">Ellentmondás</span><h3>Padló alatti feltöltés: homok vagy kavics?</h3></div>
-      <blockquote><span class="mono">É-12, lakás padlója: „10 cm tömörített kavicságy, 15 cm tömörített kavicságy”</span><br><span class="mono">É-12, garázs padlója: „10 cm kavicságy, 15 cm tömörített homokágy”</span><br><span class="mono">Statikai leírás: „bányahomok, homokos kavics kiegyenlítő réteg”</span></blockquote>
+      </div><div class="mini planwrap" id="kplan">${planSVG({ id: 'kp', vb: 'kandallo' })}</div></div></div>
+    <div class="card hcard rv sp" id="h2"><div class="hc-top"><span class="pb m">Ellentmondás</span><h3>Padló alatti feltöltés: homok vagy kavics?</h3></div>
+      <blockquote><span class="mono">É-12, lakás padlója: „15 cm tömörített kavicságy”</span><br><span class="mono">É-12, garázs padlója: „15 cm tömörített homokágy”</span><br><span class="mono">Statikai leírás: „bányahomok, homokos kavics kiegyenlítő réteg”</span></blockquote>
       <div class="srcline">A tömörítés összesen biztos: 41,2 m³. A homok és a kavics tétele nyitva marad, amíg el nem dől.</div>
       <div class="hc-act"><button class="btn btn-sm" data-act="ok" tabindex="-1">Kérdés a tervezőnek</button><button class="btn btn-sm" data-act="no" tabindex="-1">Kavics marad</button></div></div>
   </div>`,
   events: () => {
     const h1 = $('#h1'), h2 = $('#h2');
-    const wait = () => { const n = $$('.hcard').filter(e => !e.classList.contains('is-ok') && !e.classList.contains('is-no')).length; $('#t-wait').textContent = n ? n + ' vár' : 'Mind eldöntve'; $('#t-wait').className = 'chip ' + (n ? 'warn' : 'ok'); };
     return [
-      [400, () => on(h1)], [1400, () => $$('#kplan .ring').forEach(on)],
-      [2600, () => on(h2)],
-      [4600, () => { follow($('[data-act="ok"]', h1)); cursorTo($('[data-act="ok"]', h1)); }],
-      [5800, () => press(() => { h1.classList.add('is-ok'); wait(); })],
-      [7400, () => { follow($('[data-act="ok"]', h2)); cursorTo($('[data-act="ok"]', h2)); }],
-      [8600, () => press(() => { h2.classList.add('is-ok'); wait(); })],
-      [10200, () => cursorHide()],
-    ];
-  },
-});
-
-/* ---------- 4. Költségvetés ---------- */
-const GROUPS = [
-  { t: 'Falazás és egyéb kőművesmunka', rows: [['Teherhordó falazat 30 cm', '281,6', 'm²'], ['Válaszfal 10 cm', '136,2', 'm²'], ['Nyílásáthidaló 1,00 m', '7', 'db'], ['Nyílásáthidaló 1,25 m', '5', 'db']] },
-  { t: 'Tetőfedés és bádogozás', rows: [['Betoncserép fedés', '309,4', 'm²'], ['Függő ereszcsatorna', '61,20', 'm'], ['Ereszszegély', '61,20', 'm'], ['Hófogó', '462', 'db']] },
-  { t: 'Kandalló (felvéve az Ellenőrizd lapról)', rows: [['Kandalló alap, vasbeton', '1,76', 'm³'], ['Hőszigetelt kémény, egy kürtő', '7,10', 'm']], flag: 1 },
-];
-SC.push({
-  name: 'Költségvetés', nav: 3, dur: 11000,
-  cap: 'Az árazatlan költségvetés a cég saját tétellistáján és bontásában készül el, Excelben. Az egységárakat a kolléga írja be, a táblázat számol.',
-  html: () => `
-  <div class="view-head"><div><h2>Árazatlan költségvetés</h2><p>${who(true)} bontásában: megnevezés, mennyiség, egység, anyag- és díjegységár. Az árakat a kolléga írja be.</p></div><span class="chip ok">230 tétel · Excel</span></div>
-  <div class="g-price bud">${GROUPS.map((g, gi) => `
-    <div class="card pgrp rv${g.flag ? ' flagged' : ''}" id="g${gi}"><div class="card-h"><h3>${g.t}</h3><span class="chip">${g.rows.length} tétel</span></div>
-      <table><tr><th>Megnevezés</th><th class="num">Menny.</th><th>Egys.</th><th class="num">Anyag egységár</th><th class="num">Díj egységár</th></tr>
-      ${g.rows.map(([n, q, u], ri) => `<tr><td class="nm">${n}</td><td class="num">${q}</td><td>${u}</td><td class="num"><span class="pc"${gi === 0 && ri === 0 ? ' id="pc1"' : ''}></span></td><td class="num"><span class="pc"></span></td></tr>`).join('')}</table></div>`).join('')}
-  </div>`,
-  events: () => {
-    const g = GROUPS.map((_, i) => $('#g' + i));
-    return [
-      [300, () => on(g[0])], [1500, () => on(g[1])], [2700, () => { on(g[2]); follow(g[2]); }],
-      [4300, () => { scroller.scrollTop = 0; cursorTo($('#pc1'), .5, .5); }],
-      [5300, () => press(() => { $('#pc1').textContent = '14 900'; $('#pc1').classList.add('set'); })],
-      [6600, () => cursorTo($('#bxl'), .5, .5)],
-      [7600, () => press(() => $('#bxl').classList.add('hot'))],
-      [9200, () => { cursorHide(); $('#bxl').classList.remove('hot'); }],
+      [0, () => { say('Szól, ha valami kimaradt', 'A kandalló három tervlapon szerepel, a tétellistában nincs sora.'); on(h1); spot(h1); }],
+      [1200, () => on($('#kp-kand'))],
+      [3800, () => cursorTo($('[data-act="ok"]', h1))],
+      [4900, () => press(() => h1.classList.add('is-ok'))],
+      [6400, () => { say('…és ha a tervlapok ellentmondanak egymásnak', 'Homok vagy kavics? Még az árazás előtt kiderül, nem a helyszínen.'); on(h2); spot(h2); }],
+      [9300, () => cursorTo($('[data-act="ok"]', h2))],
+      [10400, () => press(() => h2.classList.add('is-ok'))],
+      [11600, () => cursorHide()],
     ];
   },
 });
 
 /* ---------- 5. Összevetés ---------- */
 SC.push({
-  name: 'Összevetés', nav: 4, dur: 12000,
-  cap: 'Egy valós családi ház tervezői költségvetésével tételesen összevetve. Az összesítő a valós eredmény, a sorok számai itt módosítva.',
+  name: 'Összevetés', nav: 3, dur: 12000,
   html: () => `
-  <div class="view-head"><div><h2>Összevetés a tervezői költségvetéssel</h2><p>Egy valós, épülő családi ház, 230 építészeti tétel. A program a tervezői számokat nem látta, csak a terveket.</p></div></div>
-  <div class="grid g4 stats">
+  <div class="grid g4 stats sp" id="stats">
     <div class="card stat rv" id="st1"><b>230</b><span>tétel a költségvetésben</span></div>
     <div class="card stat rv" id="st2"><b>140</b><span>tételhez saját mennyiség a tervekből</span></div>
     <div class="card stat rv ok" id="st3"><b>86</b><span>3%-on belül egyezik</span></div>
     <div class="card stat rv" id="st4"><b>114</b><span>10%-on belül</span></div>
   </div>
-  <div class="card"><table class="bl cmp"><thead><tr><th>Tétel</th><th class="r">Tervező</th><th class="r">Program</th><th class="r">Eltérés</th><th></th></tr></thead><tbody>
+  <div class="card sp" id="cmpc"><table class="bl cmp"><thead><tr><th>Tétel</th><th class="r">Tervező</th><th class="r">Program</th><th class="r">Eltérés</th><th></th></tr></thead><tbody>
     ${CMP.map((c, i) => `<tr class="bl-r" id="c${i}"><td>${c.n}</td><td class="r">${c.d} ${c.u}</td><td class="r">${c.p} ${c.u}</td><td class="r">${c.e}</td>
       <td>${c.ok ? '<span class="chip ok">Egyezik</span>' : `<span class="chip warn">Eltér</span> <span class="why">${c.why}</span>`}</td></tr>`).join('')}
   </tbody></table></div>`,
   events: () => [
+    [0, () => { say('Kipróbálva egy valós, épülő családi házon', 'A program csak a terveket látta, a tervező számait nem.'); spot($('#stats')); }],
     [400, () => on($('#st1'))], [1200, () => on($('#st2'))], [2000, () => on($('#st3'))], [2800, () => on($('#st4'))],
-    ...CMP.map((_, i) => [3900 + i * 650, () => on($('#c' + i))]),
-    [8500, () => follow($('#c5'))],
+    [4600, () => { say('Tételesen összevetve a tervező költségvetésével', 'Ahol eltér, ott is látszik, miért.'); spot($('#cmpc')); }],
+    ...CMP.map((_, i) => [5000 + i * 650, () => on($('#c' + i))]),
   ],
 });
 
 /* ---------- 6. Záró ---------- */
 SC.push({
   name: 'Záró kép', nav: -1, dur: 9000, last: true,
-  cap: 'A program felmér, forrást ad és jelez. A kolléga ellenőriz és dönt. Küldjenek egy tervcsomagot, és összevethetik a sajátjukkal.',
   html: () => `
   <div class="card end rv" id="end"><div class="mark">${FIRM && FIRM.logo ? `<img src="${FIRM.logo}" alt="">` : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V5h7.5a4.5 4.5 0 0 1 0 9H6"/></svg>'}</div>
     <h2>Küldjenek egy tervcsomagot, lefuttatom.</h2>
@@ -360,13 +459,13 @@ SC.push({
         <div class="mi rv"><b>A cég mérési szabályai</b><span>Nyíláslevonás, munkatér, csempemagasság: beállítás, nem kézi javítás.</span></div>
         <div class="mi rv"><b>DWG, ha van</b><span>Ha a tervező DWG-t is ad, abból is mér, és a kettőt összeveti.</span></div>
         <div class="mi rv"><b>Statika kilóra</b><span>A vasalási kimutatásokból átmérőnként, ellenőrzött összegekkel.</span></div>
-        <div class="mi rv"><b>Minden szám visszakövethető</b><span>Lap, hely, képlet: a rajzon bekarikázva.</span></div>
+        <div class="mi rv"><b>Minden szám visszakövethető</b><span>Lap, hely, képlet: a rajzon megmutatva.</span></div>
       </div>
     </div>
     <p class="fine">A program felmér és jelez, a kolléga ellenőriz és dönt. A bemutató adatai egy valós ház eredményei alapján, módosítva.</p></div>`,
   events: () => {
     $('#replay').addEventListener('click', () => go(0));
-    return [[300, () => on($('#end'))], ...$$('.mi').map((m, i) => [1400 + i * 350, () => on(m)])];
+    return [[0, () => say('Próbálják ki a saját tervükön', 'Egy leárazott házuk tervcsomagja elég hozzá.')], [300, () => on($('#end'))], ...$$('.mi').map((m, i) => [1400 + i * 350, () => on(m)])];
   },
 });
 
@@ -392,9 +491,7 @@ function chrome(i) {
     $('#nc-' + k).classList.toggle('show', s.nav === -1 || k < s.nav || (k === s.nav && k > 0));
   });
   if (i >= 1) setProj(); else { $('#ptitle').textContent = 'Nincs megnyitott tervcsomag'; $('#pmeta').textContent = 'Húzza ide a tervcsomagot'; }
-  $('#capno').textContent = `${i + 1}/${SC.length}`;
-  $('#capt').textContent = s.name;
-  $('#capx').textContent = s.cap;
+  $('#hn').textContent = `${i + 1}/${SC.length}`;
   $('#mstep').textContent = `${i + 1}/${SC.length} ${s.name}`;
   dots.forEach((d, k) => { d.classList.toggle('cur', k === i); d.classList.toggle('done', k < i); d.setAttribute('aria-selected', k === i); d.querySelector('b').style.width = k < i ? '100%' : '0'; });
 }
