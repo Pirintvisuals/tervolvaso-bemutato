@@ -11,6 +11,7 @@
 const FIRMS = {
   // minta: így néz ki egy kitöltött sor (próba: ?c=minta). Új cégnél másold le, és írd át.
   'minta': { name: 'Minta Építő Kft.', logo: 'logos/minta.svg', color: '#0f766e' },
+  'startepito': { name: 'Start Építő Kft.', logo: 'logos/startepito.png', color: '#F6B418' },
 };
 
 /* =====================================================================
