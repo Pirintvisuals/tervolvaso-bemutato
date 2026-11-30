@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tervolvasó: bemutató</title>
+<meta name="description" content="Másfél perces, magától lejátszódó bemutató: egy családi ház tervrajzaiból készül el a mennyiségkimutatás első változata, minden szám mellett a forrással.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cpath d='M8 23V9h9a4 4 0 0 1 0 8H8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:title" content="Tervolvasó: mennyiségkimutatás a tervrajzokból">
+<meta property="og:description" content="Magától lejátszódó bemutató: mennyiségek forrással, kimaradt tételek és ellentmondások jelölve, árazatlan költségvetés a saját tétellistán.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="demo-strip" role="note">Bemutató, egy valós ház alapján módosított adatokkal.</div>
+<div class="app">
+  <aside class="side" aria-label="Lépések">
+    <div class="side-brand">
+      <div class="mark" id="bmark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V5h7.5a4.5 4.5 0 0 1 0 9H6"/></svg></div>
+      <div><b>Tervolvasó</b><span id="bsub">Bemutató</span></div>
+    </div>
+    <div class="side-label">Munkafolyamat</div>
+    <nav class="nav" id="nav" aria-label="Munkafolyamat"></nav>
+    <div class="side-foot">Készítette: Landscale<br><a href="mailto:milan@landscale.net">milan@landscale.net</a></div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <div class="proj"><div class="proj-title" id="ptitle">Nincs megnyitott tervcsomag</div><div class="proj-meta" id="pmeta">Húzza ide a tervcsomagot</div></div>
+      <span class="mstep" id="mstep"></span>
+      <div class="top-actions"><button class="btn" tabindex="-1">Új tervcsomag</button><button class="btn btn-primary" tabindex="-1" id="bxl">Költségvetés letöltése (Excel)</button></div>
+    </header>
+    <div class="scroller" id="scroller">
+      <main id="content"><div id="scene"></div><div class="cursor" id="cursor" aria-hidden="true"><svg width="22" height="26" viewBox="0 0 22 26"><path d="M3 2l15 11-6.5 1.2L15 22l-3 1.2-3.4-7.6L3 20z" fill="#fff" stroke="#1d2130" stroke-width="1.6" stroke-linejoin="round"/></svg></div></main>
+    </div>
+  </div>
+</div>
+<div class="bar">
+  <div class="cap" aria-live="polite"><span class="no" id="capno">1/6</span><div class="tx"><b id="capt"></b><span id="capx"></span></div></div>
+  <div class="ctrl">
+    <button class="ib main" id="bplay" aria-label="Lejátszás vagy szünet" title="Lejátszás / szünet (szóköz)"></button>
+    <button class="ib" id="brestart" aria-label="Újrakezdés" title="Újrakezdés"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <div class="dots" id="dots" role="tablist" aria-label="Jelenetek"></div>
+    <span class="time" id="time"></span>
+  </div>
+</div>
+<noscript><p style="padding:20px">A bemutatóhoz JavaScript szükséges.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
