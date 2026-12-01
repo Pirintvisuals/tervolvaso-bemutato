@@ -23,7 +23,12 @@ stays the same for everyone. Only the name, logo and colour change.
    'stonerose': { name: 'Stonerose Kft.', logo: 'logos/stonerose.png', color: '#1f4e79' },
    ```
    Leave out `logo` or `color` if you don't have them. The code adds the Hungarian article
-   (a/az) itself.
+   (a/az) itself. New firms get the branded look (since 2026-12-01): their colour on the sidebar
+   and top bar, a big logo, a ~3 s opening card. Also fill in, from the firm's own website:
+   `color2` (second colour, for highlights) and `line` (one TRUE sentence about what they build,
+   shown on the opening card). Never invent the line. The four older firms carry `v1: true` and
+   keep the old look: never remove that flag (Milan's decision: their links are out).
+   Still frame of the opening card: `?c=<key>&shot=1&s=0`.
 5. **Check it locally**: run `py -m http.server 8790` in this folder, then open
    `http://localhost:8790/?c=<key>`. Take still frames with `?c=<key>&shot=1&s=1&t=3000`
    (scene 1) and `&s=6&t=99999` (the closing card). Check that the name, the logo (it sits on a

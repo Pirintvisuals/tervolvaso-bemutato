@@ -6,16 +6,20 @@
    Link: https://<cím>/?c=kulcs   (kulcs nélkül az alap, Landscale-es változat fut)
      name:  a cég neve, ahogy a bemutatóban megjelenik
      logo:  a logo fájl útvonala a logos/ mappában (nem kötelező)
-     color: a cég fő színe (nem kötelező), pl. '#0f766e'
+     color: a cég fő színe (nem kötelező), pl. '#0f766e': ez lesz az oldalsáv és a felső sáv színe
+     color2: a cég második színe (nem kötelező): kiemelések, haladásjelző, a felső gomb
+     line:  egy igaz mondat a cég saját weboldaláról, a nyitóképre (nem kötelező)
+     v1:    true = a régi, visszafogott arculat (a 2026-12-01 előtt kiküldött linkek maradnak így)
    ===================================================================== */
 const FIRMS = {
   // minta: így néz ki egy kitöltött sor (próba: ?c=minta). Új cégnél másold le, és írd át.
-  'minta': { name: 'Minta Építő Kft.', logo: 'logos/minta.svg', color: '#0f766e' },
-  'startepito': { name: 'Start Építő Kft.', logo: 'logos/startepito.png', color: '#F6B418' },
-  'epiteszkoltsegvetes': { name: 'epiteszkoltsegvetes.hu', logo: 'logos/epiteszkoltsegvetes.png', color: '#0078C3' },
-  'koltsegvetes-keszites': { name: 'koltsegvetes-keszites.hu', logo: 'logos/koltsegvetes-keszites.png', color: '#1774B7' },
-  'siszibau': { name: 'Siszi Bau', logo: 'logos/siszibau.png', color: '#D92F09' },
-  'newhome': { name: 'New Home Hungary', logo: 'logos/newhome.png', color: '#3D1E03' },
+  'minta': { name: 'Minta Építő Kft.', logo: 'logos/minta.svg', color: '#0f766e', line: 'Családi házak kulcsrakészen' },
+  'startepito': { name: 'Start Építő Kft.', logo: 'logos/startepito.png', color: '#F6B418', v1: true },
+  'epiteszkoltsegvetes': { name: 'epiteszkoltsegvetes.hu', logo: 'logos/epiteszkoltsegvetes.png', color: '#0078C3', v1: true },
+  'koltsegvetes-keszites': { name: 'koltsegvetes-keszites.hu', logo: 'logos/koltsegvetes-keszites.png', color: '#1774B7', v1: true },
+  'siszibau': { name: 'Siszi Bau', logo: 'logos/siszibau.png', color: '#D92F09', v1: true },
+  'newhome': { name: 'New Home Hungary', logo: 'logos/newhome.png', color: '#3D1E03', color2: '#CDA274',
+    line: 'Tégla és könnyűszerkezetes családi házak, Budapesttől Szegedig' },
 };
 
 /* =====================================================================
@@ -25,7 +29,9 @@ const FIRMS = {
 const params = new URLSearchParams(location.search);
 const FIRM = FIRMS[(params.get('c') || '').toLowerCase()] || null;
 const PROJ = 'Minta családi ház, földszint + emelet, zártsorú';
-const PROJ_META = `Tervcsomag: 26 tervlap · Tétellista: ${FIRM ? FIRM.name + ' saját listája' : 'a kivitelező saját listája'}, 230 tétel`;
+const V2 = !!(FIRM && !FIRM.v1);
+const MINTA = V2 ? ' (minta)' : '';
+const PROJ_META = `Tervcsomag: 26 tervlap · Tétellista: ${FIRM ? FIRM.name + ' saját listája' + MINTA : 'a kivitelező saját listája'}, 230 tétel`;
 
 // tétellista: munkanem, megnevezés, mennyiség, egység, forrás, állapot (k: kiolvasva, m: mérve, s: szabállyal)
 const LINES = [
@@ -190,6 +196,28 @@ if (FIRM) {
   if (FIRM.logo) { const m = $('#bmark'); m.innerHTML = `<img src="${FIRM.logo}" alt="">`; m.classList.add('logo'); }
   document.title = `Tervolvasó: bemutató, ${FIRM.name}`;
 }
+// új arculat (v2): a cég színe uralja a keretet, nagy logó, nyitókép
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function inkFor(hex) { // olvasható szövegszín egy háttérszínre
+  const h = hex.replace('#', ''), n = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+  const L = [0, 2, 4].map(i => parseInt(n.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+  return (0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2]) > 0.4 ? '#1d2130' : '#ffffff';
+}
+const LOGO_TILE = (cls = '') => FIRM && FIRM.logo ? `<div class="ltile ${cls}"><img src="${FIRM.logo}" alt="${esc(FIRM.name)}"></div>` : '';
+if (V2) {
+  const root = document.documentElement.style, c1 = FIRM.color || '#2563eb';
+  const c2 = FIRM.color2 || `color-mix(in srgb, ${c1} 55%, #fff)`;
+  root.setProperty('--brand', c1); root.setProperty('--on-brand', inkFor(c1));
+  root.setProperty('--brand2', c2); root.setProperty('--on-brand2', FIRM.color2 ? inkFor(FIRM.color2) : '#1d2130');
+  document.body.classList.add('v2');
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = c1;
+  const sb = $('.side-brand');
+  sb.innerHTML = `${LOGO_TILE() || `<div class="ltile ltxt">${esc(FIRM.name)}</div>`}<div class="sb-t"><b>${esc(FIRM.name)}</b><span>Tervolvasó · bemutató</span></div>`;
+  let tl = $('#toplogo');
+  if (!tl) { tl = document.createElement('div'); tl.className = 'top-logo'; tl.id = 'toplogo'; $('.topbar').prepend(tl); }
+  tl.innerHTML = LOGO_TILE('sm');
+  if (FIRM.logo) { const ic = document.createElement('link'); ic.rel = 'icon'; ic.href = FIRM.logo; document.querySelectorAll('link[rel="icon"]').forEach(l => l.remove()); document.head.appendChild(ic); }
+}
 // a/az + cégnév, vagy „az Önök”: mondat elején nagy kezdőbetűvel
 const who = (cap = false) => FIRM
   ? (cap ? 'A' : 'a') + (/^[aáeéiíoóöőuúüű]/i.test(FIRM.name) ? 'z ' : ' ') + FIRM.name
@@ -275,7 +303,7 @@ SC.push({
         <div class="rec rv"><span class="chip">Építészet</span><div><b>14 tervlap</b><span class="d">alaprajzok, falazási tervek, metszetek, homlokzatok</span></div><div class="thumb">${planSVG({ id: 'th' })}</div></div>
         <div class="rec rv"><span class="chip">Rétegrendek</span><div><b>É-12</b><span class="d">fal-, padló- és tetőrétegrendek, vastagságokkal</span></div></div>
         <div class="rec rv"><span class="chip">Statika</span><div><b>6 tervlap</b><span class="d">alapozás, vasalási kimutatások</span></div></div>
-        <div class="rec rv"><span class="chip">Tétellista</span><div><b>Tétellista.xlsx</b><span class="d">230 tétel, ${who()} saját bontásában</span></div></div>
+        <div class="rec rv"><span class="chip">Tétellista</span><div><b>Tétellista.xlsx</b><span class="d">230 tétel, ${who()} saját bontásában${MINTA}</span></div></div>
         <div class="prog"><i id="prog"></i></div>
       </div></div>
   </div>`,
@@ -299,7 +327,7 @@ SC.push({
   name: 'Egy tétel útja', nav: 1, dur: 26000,
   html: () => `
   <div class="card irow sp" id="irow">
-    <div class="irow-l"><span class="irow-k">${who(true)} tétellistája · Vakolás</span><b>Belső oldalfalvakolat, gépi</b></div>
+    <div class="irow-l"><span class="irow-k">${who(true)} tétellistája${MINTA} · Vakolás</span><b>Belső oldalfalvakolat, gépi</b></div>
     <div class="irow-q"><span class="qbox" id="iq">?</span><span class="u">m²</span></div>
     <div class="irow-s" id="isrc"><span class="muted">Forrás: még nincs</span></div>
   </div>
@@ -452,7 +480,8 @@ SC.push({
 SC.push({
   name: 'Záró kép', nav: -1, dur: 9000, last: true,
   html: () => `
-  <div class="card end rv" id="end"><div class="mark">${FIRM && FIRM.logo ? `<img src="${FIRM.logo}" alt="">` : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V5h7.5a4.5 4.5 0 0 1 0 9H6"/></svg>'}</div>
+  <div class="card end rv" id="end">${V2 && FIRM.logo ? LOGO_TILE('lg') : `<div class="mark">${FIRM && FIRM.logo ? `<img src="${FIRM.logo}" alt="">` : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V5h7.5a4.5 4.5 0 0 1 0 9H6"/></svg>'}</div>`}
+    ${V2 ? `<div class="end-for">Készült ${esc(who())} részére</div>` : ''}
     <h2>Küldjenek egy tervcsomagot, lefuttatom.</h2>
     <p class="l">Egy már leárazott házukat érdemes: így tételesen összevethetik a program számait a sajátjukkal.</p>
     <div class="end-cta"><a class="btn btn-primary" href="mailto:milan@landscale.net?subject=Tervolvasó: próba egy tervcsomagon">Küldök egy tervcsomagot</a><button class="btn" id="replay">Újranézem</button></div>
@@ -549,11 +578,30 @@ document.addEventListener('keydown', e => {
 });
 
 // ?shot=1&s=3&t=9000: állókép egy adott jelenet adott időpontjáról (képernyőképekhez)
+// nyitókép (v2): a cég logója és neve, kb. 3 másodperc, kattintásra továbblép. Állókép: ?shot=1&s=0
+function intro(still = false) {
+  const el = document.createElement('div');
+  el.className = 'intro';
+  el.innerHTML = `<div class="intro-in">${LOGO_TILE('xl')}
+    <div class="intro-for">Bemutató ${esc(who())} részére</div>
+    ${FIRM.line ? `<div class="intro-line">${esc(FIRM.line)}</div>` : ''}
+    <div class="intro-sub">Tervolvasó: árazatlan költségvetés a tervrajzokból</div></div>`;
+  document.body.appendChild(el);
+  if (still) return;
+  playing = false; paintPlay();
+  let gone = false;
+  const done = () => { if (gone) return; gone = true; el.classList.add('out'); playing = true; last = null; paintPlay(); setTimeout(() => el.remove(), 600); };
+  el.addEventListener('click', done);
+  setTimeout(done, 3200);
+}
 if (SHOT) {
-  const si = Math.max(0, (parseInt(params.get('s') || '1', 10) - 1)), tt = parseInt(params.get('t') || '99999', 10);
+  const sp = parseInt(params.get('s') || '1', 10);
+  const si = Math.max(0, sp - 1), tt = parseInt(params.get('t') || '99999', 10);
   mount(si); playing = false; t = tt; runDue(); paintPlay();
+  if (V2 && sp === 0) intro(true);
 } else {
   mount(0); runDue(); paintPlay();
+  if (V2) intro();
 }
 setInterval(() => frame(performance.now()), 40);
 })();
