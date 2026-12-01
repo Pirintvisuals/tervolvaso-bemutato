@@ -20,6 +20,8 @@ const FIRMS = {
   'siszibau': { name: 'Siszi Bau', logo: 'logos/siszibau.png', color: '#D92F09', v1: true },
   'newhome': { name: 'New Home Hungary', logo: 'logos/newhome.png', color: '#3D1E03', color2: '#CDA274',
     line: 'Tégla és könnyűszerkezetes családi házak, Budapesttől Szegedig' },
+  'hazaertunk': { name: 'Hazaértünk', logo: 'logos/hazaertunk.png', color: '#E8401C', color2: '#1F1F1F',
+    line: 'Családi házak generálkivitelezése Nyíregyházán, a kezdetektől az átadásig' },
 };
 
 /* =====================================================================
