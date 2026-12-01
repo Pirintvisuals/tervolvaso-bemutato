@@ -15,6 +15,7 @@ const FIRMS = {
   'epiteszkoltsegvetes': { name: 'epiteszkoltsegvetes.hu', logo: 'logos/epiteszkoltsegvetes.png', color: '#0078C3' },
   'koltsegvetes-keszites': { name: 'koltsegvetes-keszites.hu', logo: 'logos/koltsegvetes-keszites.png', color: '#1774B7' },
   'siszibau': { name: 'Siszi Bau', logo: 'logos/siszibau.png', color: '#D92F09' },
+  'newhome': { name: 'New Home Hungary', logo: 'logos/newhome.png', color: '#3D1E03' },
 };
 
 /* =====================================================================
