@@ -14,6 +14,7 @@ const FIRMS = {
   'startepito': { name: 'Start Építő Kft.', logo: 'logos/startepito.png', color: '#F6B418' },
   'epiteszkoltsegvetes': { name: 'epiteszkoltsegvetes.hu', logo: 'logos/epiteszkoltsegvetes.png', color: '#0078C3' },
   'koltsegvetes-keszites': { name: 'koltsegvetes-keszites.hu', logo: 'logos/koltsegvetes-keszites.png', color: '#1774B7' },
+  'siszibau': { name: 'Siszi Bau', logo: 'logos/siszibau.png', color: '#D92F09' },
 };
 
 /* =====================================================================
