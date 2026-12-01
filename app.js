@@ -22,6 +22,8 @@ const FIRMS = {
     line: 'Tégla és könnyűszerkezetes családi házak, Budapesttől Szegedig' },
   'hazaertunk': { name: 'Hazaértünk', logo: 'logos/hazaertunk.png', color: '#E8401C', color2: '#1F1F1F',
     line: 'Családi házak generálkivitelezése Nyíregyházán, a kezdetektől az átadásig' },
+  'deluxbau': { name: 'Delux Bau Kft.', color: '#2F3A3A', color2: '#8EC44A',
+    line: 'Családi házak, társasházak és ipari épületek Miskolcon és Borsodban, 1994 óta' },
 };
 
 /* =====================================================================
