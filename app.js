@@ -24,6 +24,8 @@ const FIRMS = {
     line: 'Családi házak generálkivitelezése Nyíregyházán, a kezdetektől az átadásig' },
   'hhep': { name: 'H+H Ép Kft.', logo: 'logos/hhep.png', color: '#1A3B8D', color2: '#33C6F4',
     line: 'Generálkivitelezés és CLT házak, Hódmezővásárhelyen, Szegeden és környékén' },
+  'jutonbau': { name: 'Ju-Ton Bau Kft.', logo: 'logos/jutonbau.png', color: '#0B5F2E',
+    line: 'Generálkivitelezés, felújítás és homlokzati hőszigetelés Sopronban és környékén, 2015 óta' },
   'deluxbau': { name: 'Delux Bau Kft.', color: '#2F3A3A', color2: '#8EC44A',
     line: 'Családi házak, társasházak és ipari épületek Miskolcon és Borsodban, 1994 óta' },
 };
