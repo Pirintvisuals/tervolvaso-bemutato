@@ -38,6 +38,8 @@ const FIRMS = {
     contact: 'Kelemen Ferenc',
     line: 'Könnyűszerkezetes SIP házak tervezése és kulcsrakész kivitelezése',
     note: 'Mivel a házaikat többnyire saját maguk tervezik, a teljes tervcsomag minden ajánlatnál már kéznél van.' },
+  'generalkivitelezespro': { name: 'Generálkivitelezés Pro', logo: 'logos/generalkivitelezespro.png', color: '#1F2D69',
+    contact: 'Varga Richárd' },
 };
 
 /* =====================================================================
