@@ -40,6 +40,8 @@ const FIRMS = {
     note: 'Mivel a házaikat többnyire saját maguk tervezik, a teljes tervcsomag minden ajánlatnál már kéznél van.' },
   'generalkivitelezespro': { name: 'Generálkivitelezés Pro', logo: 'logos/generalkivitelezespro.png', color: '#1F2D69',
     contact: 'Varga Richárd' },
+  'gamovex': { name: 'GAMOVEX', logo: 'logos/gamovex.png', color: '#273B46', color2: '#B23221',
+    contact: 'Gazda Zoltán' },
 };
 
 /* =====================================================================
