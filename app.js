@@ -10,6 +10,10 @@
      color2: a cég második színe (nem kötelező): kiemelések, haladásjelző, a felső gomb
      line:  egy igaz mondat a cég saját weboldaláról, a nyitóképre (nem kötelező)
      v1:    true = a régi, visszafogott arculat (a 2026-12-01 előtt kiküldött linkek maradnak így)
+     v2:    true = a 2026-12-01 és 12-04 között kiküldött arculat (ezek linkjei is kint vannak, ne vedd le)
+     Új cégek (se v1, se v2): a v3 sablon. Plusz mezők, csak ha a cég válaszából/weboldaláról tudjuk:
+     contact: a megkeresett ember neve, pl. 'Kelemen Ferenc' (nyitókép, záró kép)
+     note:    egy igaz, személyes mondat a záró képre, a válaszukból
    ===================================================================== */
 const FIRMS = {
   // minta: így néz ki egy kitöltött sor (próba: ?c=minta). Új cégnél másold le, és írd át.
@@ -18,18 +22,22 @@ const FIRMS = {
   'epiteszkoltsegvetes': { name: 'epiteszkoltsegvetes.hu', logo: 'logos/epiteszkoltsegvetes.png', color: '#0078C3', v1: true },
   'koltsegvetes-keszites': { name: 'koltsegvetes-keszites.hu', logo: 'logos/koltsegvetes-keszites.png', color: '#1774B7', v1: true },
   'siszibau': { name: 'Siszi Bau', logo: 'logos/siszibau.png', color: '#D92F09', v1: true },
-  'newhome': { name: 'New Home Hungary', logo: 'logos/newhome.png', color: '#3D1E03', color2: '#CDA274',
+  'newhome': { v2: true, name: 'New Home Hungary', logo: 'logos/newhome.png', color: '#3D1E03', color2: '#CDA274',
     line: 'Tégla és könnyűszerkezetes családi házak, Budapesttől Szegedig' },
-  'hazaertunk': { name: 'Hazaértünk', logo: 'logos/hazaertunk.png', color: '#E8401C', color2: '#1F1F1F',
+  'hazaertunk': { v2: true, name: 'Hazaértünk', logo: 'logos/hazaertunk.png', color: '#E8401C', color2: '#1F1F1F',
     line: 'Családi házak generálkivitelezése Nyíregyházán, a kezdetektől az átadásig' },
-  'hhep': { name: 'H+H Ép Kft.', logo: 'logos/hhep.png', color: '#1A3B8D', color2: '#33C6F4',
+  'hhep': { v2: true, name: 'H+H Ép Kft.', logo: 'logos/hhep.png', color: '#1A3B8D', color2: '#33C6F4',
     line: 'Generálkivitelezés és CLT házak, Hódmezővásárhelyen, Szegeden és környékén' },
-  'jutonbau': { name: 'Ju-Ton Bau Kft.', logo: 'logos/jutonbau.png', color: '#0B5F2E',
+  'jutonbau': { v2: true, name: 'Ju-Ton Bau Kft.', logo: 'logos/jutonbau.png', color: '#0B5F2E',
     line: 'Generálkivitelezés, felújítás és homlokzati hőszigetelés Sopronban és környékén, 2015 óta' },
-  'deluxbau': { name: 'Delux Bau Kft.', color: '#2F3A3A', color2: '#8EC44A',
+  'deluxbau': { v2: true, name: 'Delux Bau Kft.', color: '#2F3A3A', color2: '#8EC44A',
     line: 'Családi házak, társasházak és ipari épületek Miskolcon és Borsodban, 1994 óta' },
-  'molnarmasszivhaz': { name: 'Molnár-Masszívház Kft.', logo: 'logos/molnarmasszivhaz.png', color: '#21B14C',
+  'molnarmasszivhaz': { v2: true, name: 'Molnár-Masszívház Kft.', logo: 'logos/molnarmasszivhaz.png', color: '#21B14C',
     line: 'Kőműves, szerkezetépítő, generálkivitelező és földmunka vállalkozás Sopronban és környékén' },
+  'hazamlesz': { name: 'HázamLesz', logo: 'logos/hazamlesz.png', color: '#4E8834', color2: '#92CF29',
+    contact: 'Kelemen Ferenc',
+    line: 'Könnyűszerkezetes SIP házak tervezése és kulcsrakész kivitelezése',
+    note: 'Mivel a házaikat többnyire saját maguk tervezik, a teljes tervcsomag minden ajánlatnál már kéznél van.' },
 };
 
 /* =====================================================================
@@ -40,6 +48,7 @@ const params = new URLSearchParams(location.search);
 const FIRM = FIRMS[(params.get('c') || '').toLowerCase()] || null;
 const PROJ = 'Minta családi ház, földszint + emelet, zártsorú';
 const V2 = !!(FIRM && !FIRM.v1);
+const V3 = !!(V2 && !FIRM.v2);   // az új sablon: tömörebb, „hogyan csinálja?” kérdésekkel, személyes záró képpel
 const MINTA = V2 ? ' (minta)' : '';
 const PROJ_META = `Tervcsomag: 26 tervlap · Tétellista: ${FIRM ? FIRM.name + ' saját listája' + MINTA : 'a kivitelező saját listája'}, 230 tétel`;
 
@@ -213,13 +222,24 @@ function inkFor(hex) { // olvasható szövegszín egy háttérszínre
   const L = [0, 2, 4].map(i => parseInt(n.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
   return (0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2]) > 0.4 ? '#1d2130' : '#ffffff';
 }
+// időzítés tömörítése (v3): a jelenet eseményei arányosan gyorsabban jönnek
+const tscale = (k, ev) => k === 1 ? ev : ev.map(([ms, f]) => [Math.round(ms * k), f]);
+// számláló, ami felpörög a végértékig
+function countUp(el, to, ms = 1500) {
+  if (!el) return;
+  const nf = v => v.toLocaleString('hu-HU');
+  if (SHOT) { el.textContent = nf(to); return; }
+  const t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = nf(Math.round(to * e)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 const LOGO_TILE = (cls = '') => FIRM && FIRM.logo ? `<div class="ltile ${cls}"><img src="${FIRM.logo}" alt="${esc(FIRM.name)}"></div>` : '';
 if (V2) {
   const root = document.documentElement.style, c1 = FIRM.color || '#2563eb';
   const c2 = FIRM.color2 || `color-mix(in srgb, ${c1} 55%, #fff)`;
   root.setProperty('--brand', c1); root.setProperty('--on-brand', inkFor(c1));
   root.setProperty('--brand2', c2); root.setProperty('--on-brand2', FIRM.color2 ? inkFor(FIRM.color2) : '#1d2130');
-  document.body.classList.add('v2');
+  document.body.classList.add('v2'); if (V3) document.body.classList.add('v3');
   const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = c1;
   const sb = $('.side-brand');
   sb.innerHTML = `${LOGO_TILE() || `<div class="ltile ltxt">${esc(FIRM.name)}</div>`}<div class="sb-t"><b>${esc(FIRM.name)}</b><span>Tervolvasó · bemutató</span></div>`;
@@ -300,7 +320,7 @@ const FILES = [
   ['PDF', 'S-01 … S-06 Statika.pdf', '3,1 MB'], ['XLSX', 'Tétellista.xlsx', '64 KB'],
 ];
 SC.push({
-  name: 'Tervcsomag', nav: 0, dur: 10000,
+  name: 'Tervcsomag', nav: 0, dur: V3 ? 14500 : 10000,
   html: () => `
   <div class="grid g2">
     <div class="card sp" id="c-in"><div class="card-h"><h3>Tervcsomag</h3><span class="chip grey" id="fchip">Várakozik</span></div>
@@ -315,6 +335,11 @@ SC.push({
         <div class="rec rv"><span class="chip">Statika</span><div><b>6 tervlap</b><span class="d">alapozás, vasalási kimutatások</span></div></div>
         <div class="rec rv"><span class="chip">Tétellista</span><div><b>Tétellista.xlsx</b><span class="d">230 tétel, ${who()} saját bontásában${MINTA}</span></div></div>
         <div class="prog"><i id="prog"></i></div>
+        ${V3 ? `<div class="race rv sp" id="race">
+          <div><b data-to="26">0</b><span>tervlap átnézve</span></div>
+          <div><b data-to="230">0</b><span>tétel a listájukon</span></div>
+          <div class="ok"><b data-to="140">0</b><span>tételhez mennyiség, a tervekből</span></div>
+          <div class="w"><b data-to="2">0</b><span>dolog, amire szól</span></div></div>` : ''}
       </div></div>
   </div>`,
   events: () => {
@@ -328,13 +353,17 @@ SC.push({
       [4000, () => { say('A program szétválogatja a lapokat', 'Tudja, melyik az alaprajz, a metszet, a statika, és mit lehet leolvasni róluk.'); spot($('#c-rec')); $('#rchip').textContent = 'Átnézi'; $('#rchip').className = 'chip warn'; $('#prog').style.width = '100%'; }],
       [4400, () => on(r[0])], [5300, () => on(r[1])], [6200, () => on(r[2])], [7100, () => on(r[3])],
       [8000, () => { $('#rchip').textContent = 'Felismerve'; $('#rchip').className = 'chip ok'; setProj(); }],
+      ...(V3 ? [
+        [8600, () => { say('Végigmegy a teljes tervcsomagon', 'Minden tételhez megkeresi a lapot, ahonnan a mennyiség kiolvasható.'); const r = $('#race'); on(r); spot(r); $$('#race b').forEach((b, i) => setTimeout(() => countUp(b, +b.dataset.to, 1400), SHOT ? 0 : i * 250)); }],
+        [11300, () => say('140 tételhez saját mennyiség, a tervekből', 'De honnan tudja a számokat? Nézzük meg egyetlen soron.')],
+      ] : []),
     ];
   },
 });
 
 /* ---------- 2. Egy tétel útja ---------- */
 SC.push({
-  name: 'Egy tétel útja', nav: 1, dur: 26000,
+  name: 'Egy tétel útja', nav: 1, dur: V3 ? 21500 : 26000,
   html: () => `
   <div class="card irow sp" id="irow">
     <div class="irow-l"><span class="irow-k">${who(true)} tétellistája${MINTA} · Vakolás</span><b>Belső oldalfalvakolat, gépi</b></div>
@@ -361,7 +390,7 @@ SC.push({
   events: () => {
     const svg = $('#mplan svg'), P = id => $('#mp-' + id);
     const order = ['konyha', 'garazs', 'szelfogo', 'kamra', 'kozl', 'furdo', 'haztartasi', 'nappali'];
-    return [
+    return tscale(V3 ? .82 : 1, [
       [0, () => { say('Vegyünk egy sort a tétellistájukból', 'Belső oldalfalvakolat. A mennyiség üres: ezt kell kiszámolni a tervekből.'); spot($('#irow')); }],
       [3800, () => { say('Megkeresi a tervlapot, ahol a falak méretezve vannak', 'É-06 Földszinti falazási alaprajz, a tervező szövegmezőjével.'); spot($('#sheet')); $('#sh-t').textContent = 'É-06 Földszinti falazási alaprajz'; $('#sh-c').textContent = 'megtalálta'; $('#sh-c').className = 'chip ok'; }],
       [5000, () => on(P('tb'))],
@@ -382,7 +411,7 @@ SC.push({
         $('#isrc').innerHTML = '<span class="src">É-06 falazási alaprajz</span><span class="src">É-09 metszet</span><span class="chip ok">Mérve</span>';
         spot($('#irow'));
       }],
-    ];
+    ]);
   },
 });
 
@@ -452,7 +481,7 @@ SC.push({
   events: () => {
     const h1 = $('#h1'), h2 = $('#h2');
     return [
-      [0, () => { say('Szól, ha valami kimaradt', 'A kandalló három tervlapon szerepel, a tétellistában nincs sora.'); on(h1); spot(h1); }],
+      [0, () => { V3 ? say('Amit fáradtan könnyű átnézni, arra szól', 'A kandalló három tervlapon szerepel. A tétellistában nincs sora.') : say('Szól, ha valami kimaradt', 'A kandalló három tervlapon szerepel, a tétellistában nincs sora.'); on(h1); spot(h1); }],
       [1200, () => on($('#kp-kand'))],
       [3800, () => cursorTo($('[data-act="ok"]', h1))],
       [4900, () => press(() => h1.classList.add('is-ok'))],
@@ -487,9 +516,31 @@ SC.push({
 });
 
 /* ---------- 6. Záró ---------- */
+const ENDV3 = () => `
+  <div class="card end end3 rv" id="end">${FIRM.logo ? LOGO_TILE('lg') : ''}
+    <div class="end-for">Készült ${FIRM.contact ? esc(FIRM.contact) : esc(who())} részére</div>
+    <h2>Próbálják ki a saját projektjükön. Ingyen.</h2>
+    ${FIRM.note ? `<p class="end-note">${esc(FIRM.note)}</p>` : ''}
+    <ol class="steps">
+      <li class="rv"><i>1</i><div><b>Elküldik egy projekt anyagát</b><span>A tervlapokat PDF-ben, és ami még hozzá tartozik: műszaki leírás, szerződés, a saját tétellistájuk.</span></div></li>
+      <li class="rv"><i>2</i><div><b>Lefuttatom a programon</b><span>A teljes csomagot, ugyanígy, ahogy a bemutatóban látták.</span></div></li>
+      <li class="rv"><i>3</i><div><b>Megkapják Excelben</b><span>Az árazatlan költségvetést, a saját tétellistájuk sorrendjében, minden mennyiségnél a forrással.</span></div></li>
+    </ol>
+    <div class="end-cta"><a class="btn btn-primary" href="mailto:milan@landscale.net?subject=Tervolvasó: próba egy projekten">Küldök egy projektet</a><button class="btn" id="replay">Újranézem</button></div>
+    <div class="contact">Landscale · Pirint Milán · <a href="mailto:milan@landscale.net">milan@landscale.net</a></div>
+    <div class="more">
+      <h4>Amit még tud</h4>
+      <div class="more-g">
+        <div class="mi rv"><b>A cég mérési szabályai</b><span>Nyíláslevonás, munkatér, csempemagasság: beállítás, nem kézi javítás.</span></div>
+        <div class="mi rv"><b>DWG, ha van</b><span>Ha a tervező DWG-t is ad, abból is mér, és a kettőt összeveti.</span></div>
+        <div class="mi rv"><b>Statika kilóra</b><span>A vasalási kimutatásokból átmérőnként, ellenőrzött összegekkel.</span></div>
+        <div class="mi rv"><b>Minden szám visszakövethető</b><span>Lap, hely, képlet: a rajzon megmutatva.</span></div>
+      </div>
+    </div>
+    <p class="fine">A program felmér és jelez, a kolléga ellenőriz és dönt. A bemutató adatai egy valós ház eredményei alapján, módosítva.</p></div>`;
 SC.push({
   name: 'Záró kép', nav: -1, dur: 9000, last: true,
-  html: () => `
+  html: () => V3 ? ENDV3() : `
   <div class="card end rv" id="end">${V2 && FIRM.logo ? LOGO_TILE('lg') : `<div class="mark">${FIRM && FIRM.logo ? `<img src="${FIRM.logo}" alt="">` : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V5h7.5a4.5 4.5 0 0 1 0 9H6"/></svg>'}</div>`}
     ${V2 ? `<div class="end-for">Készült ${esc(who())} részére</div>` : ''}
     <h2>Küldjenek egy tervcsomagot, lefuttatom.</h2>
@@ -508,6 +559,8 @@ SC.push({
     <p class="fine">A program felmér és jelez, a kolléga ellenőriz és dönt. A bemutató adatai egy valós ház eredményei alapján, módosítva.</p></div>`,
   events: () => {
     $('#replay').addEventListener('click', () => go(0));
+    if (V3) return [[0, () => say('Próbálják ki a saját projektjükön', 'Ingyenes: elküldik az anyagot, lefuttatom, Excelben visszakapják.')], [300, () => on($('#end'))],
+      ...$$('.steps li').map((m, i) => [900 + i * 600, () => on(m)]), [2900, () => { const h = $('.end3 h2'), sr = scroller.getBoundingClientRect(); scroller.scrollTop += h.getBoundingClientRect().top - sr.top - 12; }], ...$$('.mi').map((m, i) => [3000 + i * 300, () => on(m)])];
     return [[0, () => say('Próbálják ki a saját tervükön', 'Egy leárazott házuk tervcsomagja elég hozzá.')], [300, () => on($('#end'))], ...$$('.mi').map((m, i) => [1400 + i * 350, () => on(m)])];
   },
 });
@@ -593,7 +646,8 @@ function intro(still = false) {
   const el = document.createElement('div');
   el.className = 'intro';
   el.innerHTML = `<div class="intro-in">${LOGO_TILE('xl')}
-    <div class="intro-for">Bemutató ${esc(who())} részére</div>
+    <div class="intro-for">Bemutató ${V3 && FIRM.contact ? esc(FIRM.contact) : esc(who())} részére</div>
+    ${V3 && FIRM.contact ? `<div class="intro-firm">${esc(FIRM.name)}</div>` : ''}
     ${FIRM.line ? `<div class="intro-line">${esc(FIRM.line)}</div>` : ''}
     <div class="intro-sub">Tervolvasó: árazatlan költségvetés a tervrajzokból</div></div>`;
   document.body.appendChild(el);
@@ -602,7 +656,7 @@ function intro(still = false) {
   let gone = false;
   const done = () => { if (gone) return; gone = true; el.classList.add('out'); playing = true; last = null; paintPlay(); setTimeout(() => el.remove(), 600); };
   el.addEventListener('click', done);
-  setTimeout(done, 3200);
+  setTimeout(done, V3 ? 3800 : 3200);
 }
 if (SHOT) {
   const sp = parseInt(params.get('s') || '1', 10);

@@ -19,6 +19,12 @@ A név a bal felső sarokba, a szövegekbe („A Stonerose Kft. tétellistáján
 a szín a gombokra és a kiemelésekre, a logó a bal felső sarokba és a záró képre.
 A „Bemutató, egy valós ház alapján módosított adatokkal” csík marad.
 
+Új cégek (se `v1`, se `v2` jelző) a v3 sablont kapják: számlálók az 1. jelenetben, tömörebb
+2. jelenet, személyes záró kép (ingyenes próba a saját projektjükön, három lépés). Ha a cég
+válaszából tudjuk, töltsd ki: `contact` (a válaszoló neve) és `note` (egy igaz, személyes mondat
+a záró képre), mellé `line` a weboldalukról. A `v1`/`v2` jelzőt soha ne töröld: azok linkjei kint vannak.
+Ha az `app.js` vagy a `style.css` változik, az `index.html`-ben növeld a `?v=` számot.
+
 ## Helyben megnézni
 
 `py -m http.server 8790` ebben a mappában, majd http://localhost:8790/?c=minta

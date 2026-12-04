@@ -1,6 +1,6 @@
 # Tervolvasó bemutató: what to do when Milan gives you a new client
 
-This folder is the **self-playing Tervolvasó demo** (1:27, six scenes that follow one item from plan to budget, plain HTML/JS/CSS, no build).
+This folder is the **self-playing Tervolvasó demo** (about 1:27 plus a ~4 s opening card, six scenes that follow one item from plan to budget, plain HTML/JS/CSS, no build).
 It is separate from the Tervolvasó program itself (`Ügyfél projektek\tervolvaso`). Do not copy code
 or data from there.
 
@@ -23,12 +23,20 @@ stays the same for everyone. Only the name, logo and colour change.
    'stonerose': { name: 'Stonerose Kft.', logo: 'logos/stonerose.png', color: '#1f4e79' },
    ```
    Leave out `logo` or `color` if you don't have them. The code adds the Hungarian article
-   (a/az) itself. New firms get the branded look (since 2026-12-01): their colour on the sidebar
-   and top bar, a big logo, a ~3 s opening card. Also fill in, from the firm's own website:
-   `color2` (second colour, for highlights) and `line` (one TRUE sentence about what they build,
-   shown on the opening card). Never invent the line. The four older firms carry `v1: true` and
-   keep the old look: never remove that flag (Milan's decision: their links are out).
-   Still frame of the opening card: `?c=<key>&shot=1&s=0`.
+   (a/az) itself. New firms get the **v3 template** (since 2026-12-04): their colour on the
+   sidebar and top bar, a big logo, a ~4 s opening card, a counter strip in scene 1 ("honnan
+   tudja?"), a tighter scene 2, and a personal closing card (free Excel of their own project,
+   three steps, no time frame). Fill in, from the firm's own website **and from their reply
+   message** (Milan pastes it): `color2` (second colour, for highlights; it must read well on
+   `color`, otherwise leave it out), `line` (one TRUE sentence about what they build, opening
+   card), `contact` (the person who replied, e.g. `'Kelemen Ferenc'`) and `note` (one TRUE,
+   personal sentence for the closing card, drawn from what they wrote). Use what the message
+   gives; skip what it doesn't. Never invent any of these. Milan sees them in the still frames
+   before anything is pushed.
+   Older firms carry `v1: true` (4 firms) or `v2: true` (6 firms, sent 12-01..12-04) and keep
+   their look: never remove those flags, and don't spend effort upgrading them (Milan's decision).
+   Still frame of the opening card: `?c=<key>&shot=1&s=0`; closing card: `&s=6&t=99999`.
+   After changing `app.js` or `style.css`, bump the `?v=` number on both in `index.html`.
 5. **Check it locally**: run `py -m http.server 8790` in this folder, then open
    `http://localhost:8790/?c=<key>`. Take still frames with `?c=<key>&shot=1&s=1&t=3000`
    (scene 1) and `&s=6&t=99999` (the closing card). Check that the name, the logo (it sits on a

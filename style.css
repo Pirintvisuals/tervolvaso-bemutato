@@ -568,3 +568,29 @@ body.v2 .end { border-top: 5px solid var(--brand); }
   body.v2 .topbar .proj-meta, body.v2 .topbar .mstep { display: none; }
   body.v2 .topbar .proj-title { font-size: 13px; }
 }
+
+/* ===================== v3: az új sablon (body.v3) ===================== */
+body.v3 .intro-line { color: var(--on-brand); opacity: .9; }
+.intro-firm { margin-top: 4px; font-size: clamp(15px, 3.6vw, 18px); opacity: .85; }
+/* 1. jelenet: felpörgő számlálók */
+.race { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding: 10px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+.race > div { text-align: center; }
+.race b { display: block; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text); }
+.race .ok b { color: var(--ok); }
+.race .w b { color: var(--amber, #b7791f); }
+.race span { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+/* záró kép: három lépés */
+.end3 h2 { font-size: clamp(20px, 3.4vw, 26px); }
+.end-note { max-width: 520px; margin: 6px auto 0; font-size: 14.5px; color: var(--text); font-style: italic; }
+.steps { list-style: none; margin: 16px auto 18px; padding: 0; max-width: 560px; text-align: left; display: grid; gap: 8px; }
+.steps li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
+.steps i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 13px; background: var(--brand); color: var(--on-brand); }
+.steps b { display: block; font-size: 14.5px; }
+.steps span { display: block; font-size: 13px; color: var(--muted); margin-top: 1px; }
+body.v3 .end3 .ltile.lg { width: 190px; height: 104px; margin-bottom: 10px; }
+body.v3 .end3 .steps { margin: 12px auto 14px; gap: 6px; }
+body.v3 .end3 .steps li { padding: 8px 12px; }
+@media (max-width: 820px) {
+  .race { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .race b { font-size: 22px; }
+}
