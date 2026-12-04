@@ -28,6 +28,8 @@ const FIRMS = {
     line: 'Generálkivitelezés, felújítás és homlokzati hőszigetelés Sopronban és környékén, 2015 óta' },
   'deluxbau': { name: 'Delux Bau Kft.', color: '#2F3A3A', color2: '#8EC44A',
     line: 'Családi házak, társasházak és ipari épületek Miskolcon és Borsodban, 1994 óta' },
+  'molnarmasszivhaz': { name: 'Molnár-Masszívház Kft.', logo: 'logos/molnarmasszivhaz.png', color: '#21B14C',
+    line: 'Kőműves, szerkezetépítő, generálkivitelező és földmunka vállalkozás Sopronban és környékén' },
 };
 
 /* =====================================================================
