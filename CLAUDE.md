@@ -41,8 +41,10 @@ stays the same for everyone. Only the name, logo and colour change.
    `http://localhost:8790/?c=<key>`. Take still frames with `?c=<key>&shot=1&s=1&t=3000`
    (scene 1) and `&s=6&t=99999` (the closing card). Check that the name, the logo (it sits on a
    small white square, so a white logo will vanish: ask Milan for a dark version) and the colour look right.
-6. **Publish only when Milan says so**: commit (`Bemutató: <cég neve>`) and push to `main`
-   (GitHub: `Pirintvisuals/tervolvaso-bemutato`). The live site deploys from that push.
+6. **Publish straight away, without asking** (Milan's standing instruction, 2026-12-05): once the
+   local check passes, commit (`Bemutató: <cég neve>`) and push to `main`
+   (GitHub: `Pirintvisuals/tervolvaso-bemutato`). The live site deploys from that push; wait until
+   it serves the new firm before handing over the link and message.
 7. **Give Milan the link**: `https://tervolvaso-bemutato.vercel.app/?c=<key>` (Vercel, deploys from `main`).
    When he asks for "the message", write the reply in the shape below (see "Reply after they say yes").
 
