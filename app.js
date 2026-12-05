@@ -49,6 +49,7 @@ const FIRMS = {
     contact: 'Weisz Endre',
     line: 'Házépítés problémák nélkül. Igényes, lendületes generálkivitelezés.',
     note: 'Ahogy írta, a pontosság egy saját projekten derül ki igazán: ott tételesen összevethetik a program számait a sajátjukkal.' },
+  'borderbuilding': { name: 'Border Building' },
   'krattinger': { name: 'Krattinger Kft.', logo: 'logos/krattinger.png', color: '#2C2C2C', color2: '#FF8004',
     contact: 'Krattinger András',
     line: 'Új családi házak és társasházak építése, az alapozástól a kulcsrakész átadásig' },
@@ -659,7 +660,7 @@ document.addEventListener('keydown', e => {
 function intro(still = false) {
   const el = document.createElement('div');
   el.className = 'intro';
-  el.innerHTML = `<div class="intro-in">${LOGO_TILE('xl')}
+  el.innerHTML = `<div class="intro-in">${LOGO_TILE('xl') || (V3 ? `<div class="ltile xl ltxt">${esc(FIRM.name)}</div>` : '')}
     <div class="intro-for">Bemutató ${V3 && FIRM.contact ? esc(FIRM.contact) : esc(who())} részére</div>
     ${V3 && FIRM.contact ? `<div class="intro-firm">${esc(FIRM.name)}</div>` : ''}
     ${FIRM.line ? `<div class="intro-line">${esc(FIRM.line)}</div>` : ''}

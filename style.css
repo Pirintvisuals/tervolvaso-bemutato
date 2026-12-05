@@ -571,6 +571,7 @@ body.v2 .end { border-top: 5px solid var(--brand); }
 
 /* ===================== v3: az új sablon (body.v3) ===================== */
 body.v3 .intro-line { color: var(--on-brand); opacity: .9; }
+.intro .ltile.xl.ltxt { font-size: clamp(26px, 6vw, 40px); line-height: 1.15; padding: 16px 24px; }
 .intro-firm { margin-top: 4px; font-size: clamp(15px, 3.6vw, 18px); opacity: .85; }
 /* 1. jelenet: felpörgő számlálók */
 .race { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding: 10px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
