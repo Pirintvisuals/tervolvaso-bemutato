@@ -42,6 +42,12 @@ const FIRMS = {
     contact: 'Varga Richárd' },
   'gamovex': { name: 'GAMOVEX', logo: 'logos/gamovex.png', color: '#273B46', color2: '#B23221',
     contact: 'Gazda Zoltán' },
+  'hzepito': { name: 'HZ Építő Kft.', logo: 'logos/hzepito.png', color: '#1E3459', color2: '#EF7F1A',
+    contact: 'Nagy Enikő',
+    line: 'Lakossági, közületi és ipari kivitelezés Tatabányáról, elsősorban Komárom-Esztergom vármegyében' },
+  'krattinger': { name: 'Krattinger Kft.', logo: 'logos/krattinger.png', color: '#2C2C2C', color2: '#FF8004',
+    contact: 'Krattinger András',
+    line: 'Új családi házak és társasházak építése, az alapozástól a kulcsrakész átadásig' },
 };
 
 /* =====================================================================
