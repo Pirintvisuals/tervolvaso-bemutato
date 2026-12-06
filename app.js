@@ -54,6 +54,9 @@ const FIRMS = {
   'krattinger': { name: 'Krattinger Kft.', logo: 'logos/krattinger.png', color: '#2C2C2C', color2: '#FF8004',
     contact: 'Krattinger András',
     line: 'Új családi házak és társasházak építése, az alapozástól a kulcsrakész átadásig' },
+  'benkomuves': { name: 'Benkőműves Építő Kft.', logo: 'logos/benkomuves.png', color: '#26426E', color2: '#C8E0F9',
+    contact: 'Benkő Tamás',
+    line: 'Családi és társasházak teljes körű generálkivitelezése az alapoktól a festésig, Budapesten és Pest megyében' },
 };
 
 /* =====================================================================
