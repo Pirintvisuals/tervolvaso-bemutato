@@ -57,6 +57,9 @@ const FIRMS = {
   'benkomuves': { name: 'Benkőműves Építő Kft.', logo: 'logos/benkomuves.png', color: '#26426E', color2: '#C8E0F9',
     contact: 'Benkő Tamás',
     line: 'Családi és társasházak teljes körű generálkivitelezése az alapoktól a festésig, Budapesten és Pest megyében' },
+  'mrkeszhaz': { name: 'M-R Készház Kft.', logo: 'logos/mrkeszhaz.png', color: '#7A4A06', color2: '#DEB48D',
+    contact: 'Máté Róbert',
+    line: 'Könnyűszerkezetes és tégla házak, társasházak tervezése és kivitelezése, a tervezéstől a kulcsátadásig' },
 };
 
 /* =====================================================================
