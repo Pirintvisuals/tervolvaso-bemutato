@@ -60,6 +60,9 @@ const FIRMS = {
   'mrkeszhaz': { name: 'M-R Készház Kft.', logo: 'logos/mrkeszhaz.png', color: '#7A4A06', color2: '#DEB48D',
     contact: 'Máté Róbert',
     line: 'Könnyűszerkezetes és tégla házak, társasházak tervezése és kivitelezése, a tervezéstől a kulcsátadásig' },
+  'scarbanbau': { name: 'Scarban Bau Kft.', logo: 'logos/scarbanbau.png', color: '#181B19', color2: '#C8481F',
+    contact: 'Tompa Gábor',
+    line: 'Generálkivitelezés Sopronból, országos szinten: lakóépület, társasház, ipari, mezőgazdasági és középületi kivitelezés' },
 };
 
 /* =====================================================================
