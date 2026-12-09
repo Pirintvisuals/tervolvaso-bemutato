@@ -67,6 +67,9 @@ const FIRMS = {
     contact: 'Varsányi Erik',
     line: 'Családi házak és ikerházak építése Veszprémben és a Balaton-felvidéken, a tervezéstől a beköltözésig',
     note: 'Ahogy írták, az irodai munkájuk már szinte teljesen automatizált, saját rendszereken: egy saját projekten kiderül, hogy a tervekből való felmérés hozzá tud-e még ehhez tenni.' },
+  'tpgepito': { name: 'TPG Építő Kft.', logo: 'logos/tpgepito.png', color: '#085A5E',
+    contact: 'Helli Bence',
+    line: 'Családi házak és társasházak generálkivitelezése Heves megyében, az első kapavágástól a kulcsrakész átadásig' },
 };
 
 /* =====================================================================
