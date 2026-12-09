@@ -70,6 +70,9 @@ const FIRMS = {
   'tpgepito': { name: 'TPG Építő Kft.', logo: 'logos/tpgepito.png', color: '#085A5E',
     contact: 'Helli Bence',
     line: 'Családi házak és társasházak generálkivitelezése Heves megyében, az első kapavágástól a kulcsrakész átadásig' },
+  'dreamhome': { name: 'Dream-Home', logo: 'logos/dreamhome.png', color: '#132235', color2: '#E1BF7C',
+    contact: 'Lévay-Bordi Regina',
+    line: 'Új családi házak és lakóparkok Kecskeméten és környékén, a telekválasztástól a kulcsrakész átadásig' },
 };
 
 /* =====================================================================
