@@ -63,6 +63,10 @@ const FIRMS = {
   'scarbanbau': { name: 'Scarban Bau Kft.', logo: 'logos/scarbanbau.png', color: '#181B19', color2: '#C8481F',
     contact: 'Tompa Gábor',
     line: 'Generálkivitelezés Sopronból, országos szinten: lakóépület, társasház, ipari, mezőgazdasági és középületi kivitelezés' },
+  'hibatlanotthon': { name: 'Hibátlan Otthon Kft.', logo: 'logos/hibatlanotthon.png', color: '#213250', color2: '#DD9626',
+    contact: 'Varsányi Erik',
+    line: 'Családi házak és ikerházak építése Veszprémben és a Balaton-felvidéken, a tervezéstől a beköltözésig',
+    note: 'Ahogy írták, az irodai munkájuk már szinte teljesen automatizált, saját rendszereken: egy saját projekten kiderül, hogy a tervekből való felmérés hozzá tud-e még ehhez tenni.' },
 };
 
 /* =====================================================================
