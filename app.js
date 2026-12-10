@@ -73,6 +73,8 @@ const FIRMS = {
   'dreamhome': { name: 'Dream-Home', logo: 'logos/dreamhome.png', color: '#132235', color2: '#E1BF7C',
     contact: 'Lévay-Bordi Regina',
     line: 'Új családi házak és lakóparkok Kecskeméten és környékén, a telekválasztástól a kulcsrakész átadásig' },
+  'ecohazepites': { name: 'Ecoházépítés', logo: 'logos/ecohazepites.png', color: '#0B4F1A', color2: '#A8CF8A',
+    line: 'Grafitos SIP panel családi házak Szegeden, akár 4 hónap alatt' },
 };
 
 /* =====================================================================
