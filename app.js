@@ -78,6 +78,9 @@ const FIRMS = {
   'redgeneral': { name: 'Red-Generál Kft.', logo: 'logos/redgeneral.png', color: '#D42A29', color2: '#1F1F1F',
     contact: 'Gaálné Hédi',
     line: 'Társasházak és családi házak generálkivitelezése, acélcsarnok építés Győrben, 2002 óta' },
+  'reconuno': { name: 'Re-Con Uno Kft.', logo: 'logos/reconuno.png', color: '#AB0000',
+    contact: 'Kemenczei Bettina',
+    line: 'Generálkivitelezés Pécsen és Baranyában, az első tervektől a kész otthon átadásáig' },
 };
 
 /* =====================================================================
