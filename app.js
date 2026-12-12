@@ -75,6 +75,9 @@ const FIRMS = {
     line: 'Új családi házak és lakóparkok Kecskeméten és környékén, a telekválasztástól a kulcsrakész átadásig' },
   'ecohazepites': { name: 'Ecoházépítés', logo: 'logos/ecohazepites.png', color: '#0B4F1A', color2: '#A8CF8A',
     line: 'Grafitos SIP panel családi házak Szegeden, akár 4 hónap alatt' },
+  'redgeneral': { name: 'Red-Generál Kft.', logo: 'logos/redgeneral.png', color: '#D42A29', color2: '#1F1F1F',
+    contact: 'Gaálné Hédi',
+    line: 'Társasházak és családi házak generálkivitelezése, acélcsarnok építés Győrben, 2002 óta' },
 };
 
 /* =====================================================================
