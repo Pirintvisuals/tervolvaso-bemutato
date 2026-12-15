@@ -87,6 +87,9 @@ const FIRMS = {
   'jspepito': { name: 'JSP Építő Kft.', logo: 'logos/jspepito.png', color: '#111111',
     contact: 'Johancsik Péter',
     line: 'Családi házak és társasházak generálkivitelezése Siófokon, mintegy 20 éves tapasztalattal' },
+  'cgld': { name: 'CGLD Projects', logo: 'logos/cgld.svg', color: '#144A7A', color2: '#E4DDD2',
+    contact: 'Józsa Máté',
+    line: 'Házépítés és felújítás Cegléden és környékén, tervtől a kulcsátadásig' },
 };
 
 /* =====================================================================

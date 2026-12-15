@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190">
+  <g fill="none" stroke="#26282B" stroke-width="9" stroke-linecap="square">
+    <path d="M6 112 L128 58"/><path d="M112 7 L244 77"/><path d="M128 18 V178"/><path d="M222 65 V178"/><path d="M28 102 V178"/><path d="M28 178 H222"/><path d="M79 178 V111 H200 V178"/><path d="M53 178 V128 H110 V178"/>
+  </g>
+  <text x="276" y="128" font-family="Poppins, Segoe UI, Helvetica, Arial, sans-serif" font-size="74" font-weight="500" fill="#26282B">CGLD Projects</text>
+</svg>
