@@ -90,6 +90,10 @@ const FIRMS = {
   'cgld': { name: 'CGLD Projects', logo: 'logos/cgld.svg', color: '#144A7A', color2: '#E4DDD2',
     contact: 'Józsa Máté',
     line: 'Házépítés és felújítás Cegléden és környékén, tervtől a kulcsátadásig' },
+  'expressbau': { name: 'Expressbau Kft.', logo: 'logos/expressbau.png', color: '#D7141A', color2: '#1F1F1F',
+    contact: 'Varga József',
+    line: 'Könnyűszerkezetes épületek és lakóházak tervezése, engedélyeztetése és kivitelezése, országosan',
+    note: 'Ahogy írta, egy saját terven derül ki igazán, mit tud a program. Feltölteni nem kell semmit: elég e-mailben elküldeni, és én futtatom le.' },
 };
 
 /* =====================================================================
