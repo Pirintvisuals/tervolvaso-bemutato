@@ -84,6 +84,9 @@ const FIRMS = {
   'reconuno': { name: 'Re-Con Uno Kft.', logo: 'logos/reconuno.png', color: '#AB0000',
     contact: 'Kemenczei Bettina',
     line: 'Generálkivitelezés Pécsen és Baranyában, az első tervektől a kész otthon átadásáig' },
+  'jspepito': { name: 'JSP Építő Kft.', logo: 'logos/jspepito.png', color: '#111111',
+    contact: 'Johancsik Péter',
+    line: 'Családi házak és társasházak generálkivitelezése Siófokon, mintegy 20 éves tapasztalattal' },
 };
 
 /* =====================================================================
