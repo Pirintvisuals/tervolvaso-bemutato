@@ -103,6 +103,9 @@ const FIRMS = {
     contact: 'Pálfalvi Róbert',
     line: 'Könnyűszerkezetes családi házak SIP panelből, szerkezetkész és kulcsrakész állapotig',
     note: 'Ahogy írta, az számít, jobb-e annál, ahogy most dolgoznak: egy saját projekten tételesen összevethetik a program számait a sajátjukkal.' },
+  'kulcsrakeszhaz': { name: 'Kulcsrakészház Kft.', logo: 'logos/kulcsrakeszhaz.png', color: '#17232D', color2: '#FE4F14',
+    contact: 'Nagy Antal',
+    line: 'Tégla családi házak tervezése és generálkivitelezése, fix négyzetméteráron' },
 };
 
 /* =====================================================================
