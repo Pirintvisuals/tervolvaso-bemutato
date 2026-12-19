@@ -96,6 +96,9 @@ const FIRMS = {
     note: 'Ahogy írta, egy saját terven derül ki igazán, mit tud a program. Feltölteni nem kell semmit: elég e-mailben elküldeni, és én futtatom le.' },
   'wrecker': { name: 'Wrecker Kft.', logo: 'logos/wrecker.png', color: '#4E4953', color2: '#FFCE00',
     line: 'Épületbontás, gépi földmunka, betonvágás és anyagszállítás hazai közép- és nagyberuházásokon, országosan' },
+  'axabau': { name: 'Axabau Group', logo: 'logos/axabau.png', color: '#1B2030', color2: '#68BE5C',
+    contact: 'Üveges Ádám',
+    line: 'Generálkivitelezés és építészeti tervezés Budapesten és környékén, a tervezéstől a kulcsrakész átadásig' },
 };
 
 /* =====================================================================
