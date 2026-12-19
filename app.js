@@ -94,6 +94,8 @@ const FIRMS = {
     contact: 'Varga József',
     line: 'Könnyűszerkezetes épületek és lakóházak tervezése, engedélyeztetése és kivitelezése, országosan',
     note: 'Ahogy írta, egy saját terven derül ki igazán, mit tud a program. Feltölteni nem kell semmit: elég e-mailben elküldeni, és én futtatom le.' },
+  'wrecker': { name: 'Wrecker Kft.', logo: 'logos/wrecker.png', color: '#4E4953', color2: '#FFCE00',
+    line: 'Épületbontás, gépi földmunka, betonvágás és anyagszállítás hazai közép- és nagyberuházásokon, országosan' },
 };
 
 /* =====================================================================
