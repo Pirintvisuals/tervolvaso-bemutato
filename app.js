@@ -99,6 +99,10 @@ const FIRMS = {
   'axabau': { name: 'Axabau Group', logo: 'logos/axabau.png', color: '#1B2030', color2: '#68BE5C',
     contact: 'Üveges Ádám',
     line: 'Generálkivitelezés és építészeti tervezés Budapesten és környékén, a tervezéstől a kulcsrakész átadásig' },
+  'zbau': { name: 'ZBAU Ingatlan Kft.', logo: 'logos/zbau.png', color: '#222222', color2: '#1FA300',
+    contact: 'Pálfalvi Róbert',
+    line: 'Könnyűszerkezetes családi házak SIP panelből, szerkezetkész és kulcsrakész állapotig',
+    note: 'Ahogy írta, az számít, jobb-e annál, ahogy most dolgoznak: egy saját projekten tételesen összevethetik a program számait a sajátjukkal.' },
 };
 
 /* =====================================================================
