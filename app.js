@@ -106,6 +106,9 @@ const FIRMS = {
   'kulcsrakeszhaz': { name: 'Kulcsrakészház Kft.', logo: 'logos/kulcsrakeszhaz.png', color: '#17232D', color2: '#FE4F14',
     contact: 'Nagy Antal',
     line: 'Tégla családi házak tervezése és generálkivitelezése, fix négyzetméteráron' },
+  'mgeneralinvest': { name: 'Mgeneral Invest', az: true, logo: 'logos/mgeneralinvest.svg', color: '#332F2F', color2: '#B71A1A',
+    contact: 'Molnár-Leszkovich Erzsébet',
+    line: 'Családi házak generálkivitelezése Mosonmagyaróvár, Győr és Rajka környékén, az alapozástól a kulcsrakész átadásig' },
 };
 
 /* =====================================================================
@@ -316,9 +319,9 @@ if (V2) {
   tl.innerHTML = LOGO_TILE('sm');
   if (FIRM.logo) { const ic = document.createElement('link'); ic.rel = 'icon'; ic.href = FIRM.logo; document.querySelectorAll('link[rel="icon"]').forEach(l => l.remove()); document.head.appendChild(ic); }
 }
-// a/az + cégnév, vagy „az Önök”: mondat elején nagy kezdőbetűvel
+// a/az + cégnév, vagy „az Önök”: mondat elején nagy kezdőbetűvel (az: true = mássalhangzóval írt, de magánhangzóval ejtett név, pl. Mgeneral)
 const who = (cap = false) => FIRM
-  ? (cap ? 'A' : 'a') + (/^[aáeéiíoóöőuúüű]/i.test(FIRM.name) ? 'z ' : ' ') + FIRM.name
+  ? (cap ? 'A' : 'a') + ((FIRM.az || /^[aáeéiíoóöőuúüű]/i.test(FIRM.name)) ? 'z ' : ' ') + FIRM.name
   : (cap ? 'Az Önök' : 'az Önök');
 
 const content = $('#content'), sceneEl = $('#scene'), cursor = $('#cursor'), scroller = $('#scroller');
