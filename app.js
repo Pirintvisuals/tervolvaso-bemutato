@@ -113,6 +113,10 @@ const FIRMS = {
     contact: 'Noskó Patrik',
     line: 'Komplex építőipari kivitelezés lakossági és üzleti projektekhez, Budapesten és Pest megyében',
     note: 'Saját mennyiségszámító rendszerük is van: egy valós tervcsomagon tételesen összevethetik a két eredményt.' },
+  'orosz-general': { name: 'OROSZ-GENERAL Kft.', az: true, logo: 'logos/orosz-general.png', color: '#153243',
+    contact: 'Orosz Bálint',
+    line: 'Családi házak építése és generálkivitelezés Pécsen és Baranyában, a kulcsrakész átadásig',
+    note: 'Ahogy kérdezte, TERC-es költségvetéshez: a mennyiségeket a saját TERC-jükben árazhatják.' },
 };
 
 /* =====================================================================
