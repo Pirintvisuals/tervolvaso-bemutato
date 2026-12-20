@@ -109,6 +109,10 @@ const FIRMS = {
   'mgeneralinvest': { name: 'Mgeneral Invest', az: true, logo: 'logos/mgeneralinvest.svg', color: '#332F2F', color2: '#B71A1A',
     contact: 'Molnár-Leszkovich Erzsébet',
     line: 'Családi házak generálkivitelezése Mosonmagyaróvár, Győr és Rajka környékén, az alapozástól a kulcsrakész átadásig' },
+  'kucko': { name: 'KuckóGenerál', logo: 'logos/kucko.png', color: '#00A493',
+    contact: 'Noskó Patrik',
+    line: 'Komplex építőipari kivitelezés lakossági és üzleti projektekhez, Budapesten és Pest megyében',
+    note: 'Saját mennyiségszámító rendszerük is van: egy valós tervcsomagon tételesen összevethetik a két eredményt.' },
 };
 
 /* =====================================================================
