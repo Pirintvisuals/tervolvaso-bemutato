@@ -117,6 +117,8 @@ const FIRMS = {
     contact: 'Orosz Bálint',
     line: 'Családi házak építése és generálkivitelezés Pécsen és Baranyában, a kulcsrakész átadásig',
     note: 'Ahogy kérdezte, TERC-es költségvetéshez: a mennyiségeket a saját TERC-jükben árazhatják.' },
+  'kohlberger': { name: 'Kohlberger Bau Kft.', logo: 'logos/kohlberger.png', color: '#464646', color2: '#F5983B',
+    line: 'Családi házak és társasházak építése, felújítása és generálkivitelezése Debrecen és Hajdúszoboszló térségében' },
 };
 
 /* =====================================================================
