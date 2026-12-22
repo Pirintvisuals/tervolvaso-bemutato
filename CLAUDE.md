@@ -1,6 +1,6 @@
 # Tervolvasó bemutató: what to do when Milan gives you a new client
 
-This folder is the **self-playing Tervolvasó demo** (about 1:27 plus a ~4 s opening card, six scenes that follow one item from plan to budget, plain HTML/JS/CSS, no build).
+This folder is the **self-playing Tervolvasó demo** (new firms: about 1:12 plus a ~3 s opening card, eight scenes, plain HTML/JS/CSS, no build).
 It is separate from the Tervolvasó program itself (`Ügyfél projektek\tervolvaso`). Do not copy code
 or data from there.
 
@@ -23,23 +23,26 @@ stays the same for everyone. Only the name, logo and colour change.
    'stonerose': { name: 'Stonerose Kft.', logo: 'logos/stonerose.png', color: '#1f4e79' },
    ```
    Leave out `logo` or `color` if you don't have them. The code adds the Hungarian article
-   (a/az) itself. New firms get the **v3 template** (since 2026-12-04): their colour on the
-   sidebar and top bar, a big logo, a ~4 s opening card, a counter strip in scene 1 ("honnan
-   tudja?"), a tighter scene 2, and a personal closing card (free Excel of their own project,
-   three steps, no time frame). Fill in, from the firm's own website **and from their reply
+   (a/az) itself. New firms (and the link without `?c=`) get the **v4 template** (since 2026-12-22):
+   honest proof scene (140 of 230 done, 90 left to a person; why the plaster line differs), scene 6
+   where they **click a number and the plan shows where it came from** (it waits for them after a click;
+   with no click it shows one itself after 8 s and carries on), an Excel scene with the same five lines (quantity + source, empty unit price column),
+   and a closing card that asks for a **15-minute call** first, a project second, with Milan's Landscale logo, phone and email
+   (the logo is on the opening card too: `logos/landscale.png`, don't delete it).
+   Never add `v1`/`v2`/`v3` to a new firm. Fill in, from the firm's own website **and from their reply
    message** (Milan pastes it): `color2` (second colour, for highlights; it must read well on
    `color`, otherwise leave it out), `line` (one TRUE sentence about what they build, opening
    card), `contact` (the person who replied, e.g. `'Kelemen Ferenc'`) and `note` (one TRUE,
    personal sentence for the closing card, drawn from what they wrote). Use what the message
    gives; skip what it doesn't. Never invent any of these. Milan sees them in the still frames
    before anything is pushed.
-   Older firms carry `v1: true` (4 firms) or `v2: true` (6 firms, sent 12-01..12-04) and keep
-   their look: never remove those flags, and don't spend effort upgrading them (Milan's decision).
-   Still frame of the opening card: `?c=<key>&shot=1&s=0`; closing card: `&s=6&t=99999`.
+   Older firms carry `v1: true` (4 firms), `v2: true` (6 firms) or `v3: true` (28 firms, sent up to
+   12-22) and keep their look, with no tracking: never remove those flags, and don't spend effort upgrading them (Milan's decision).
+   Still frame of the opening card: `?c=<key>&shot=1&s=0`; closing card: `&s=8&t=99999`.
    After changing `app.js` or `style.css`, bump the `?v=` number on both in `index.html`.
 5. **Check it locally**: run `py -m http.server 8790` in this folder, then open
    `http://localhost:8790/?c=<key>`. Take still frames with `?c=<key>&shot=1&s=1&t=3000`
-   (scene 1) and `&s=6&t=99999` (the closing card). Check that the name, the logo (it sits on a
+   (scene 1), `&s=6&t=99999` (click scene) and `&s=8&t=99999` (the closing card). Check that the name, the logo (it sits on a
    small white square, so a white logo will vanish: ask Milan for a dark version) and the colour look right.
 6. **Publish straight away, without asking** (Milan's standing instruction, 2026-12-05): once the
    local check passes, commit (`Bemutató: <cég neve>`) and push to `main`
@@ -54,11 +57,26 @@ The cold email always ends with *"Elküldhetem?"*; they answer something like *"
 Then Milan asks for the message. Write it in Hungarian, formal (Ön/Önök), short, signed
 `Üdvözlettel: Pirint Milán`, containing:
 - the link `https://tervolvaso-bemutato.vercel.app/?c=<key>`
-- one or two lines on what they'll see (about 1 minute, plays by itself, a family house's plans →
-  first version of the unpriced budget on their own item list, every quantity traceable to a sheet,
-  missing items flagged; the data is modified)
-- the offer: if they want to test it on their own real project, they send a full plan package
-  (tervcsomag) and Milan runs it.
+- one or two lines on what they'll see. It is no longer "just watch", so say there is something to click:
+  *"Kb. 1 perc, magától lejátszódik, a végén pedig rákattinthat egy-egy számra, és megmutatja a
+  tervrajzon, honnan jött."* The data is modified.
+- the ask, same as the closing card: a 15-minute call first; or they send a full plan package
+  (tervcsomag) and Milan runs the first project for free.
+- For the 38 older firms (`v1`/`v2`/`v3`) keep the old wording: their demo has nothing to click.
+
+## Tracking (v4 only)
+
+PostHog project 277338, `client = tervolvaso-bemutato`, `firm = <key>` (`altalanos` without a key). Events:
+`demo_opened`, `demo_scene` (step 1–8), `demo_line_clicked`, `demo_cta_clicked` (call / project / phone / email / website),
+`demo_finished`, `demo_replayed`. No cookies, names or recordings; only the live address is tracked.
+**Milan opens links with `&me=1`** so his own visits don't count. Never put `&me=1` in the link sent to a client.
+It shows that someone opened the firm's link, not who; mail scanners can also trigger an open, so trust
+later steps and clicks more than `demo_opened` alone.
+
+## The point is quantities, not prices
+
+Milan, 2026-12-22: the demo and the messages sell **quantities from the plans**. A priced budget is only a
+possible extra and he hasn't got it working precisely, so never show or promise it. The pricing stays with them.
 
 ## Don't
 
