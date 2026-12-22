@@ -28,7 +28,8 @@ stays the same for everyone. Only the name, logo and colour change.
    where they **click a number and the plan shows where it came from** (it waits for them after a click;
    with no click it shows one itself after 8 s and carries on), an Excel scene with the same five lines (quantity + source, empty unit price column),
    and a closing card that asks for a **15-minute call** first, a project second, with Milan's Landscale logo, phone and email
-   (the logo is on the opening card too: `logos/landscale.png`, don't delete it).
+   (`logos/landscale.png`, **only on the closing card**: Milan found more too much; the opening card and
+   sidebar just say "Készítette: Pirint Milán, Landscale"; the link without `?c=` also opens with it).
    Never add `v1`/`v2`/`v3` to a new firm. Fill in, from the firm's own website **and from their reply
    message** (Milan pastes it): `color2` (second colour, for highlights; it must read well on
    `color`, otherwise leave it out), `line` (one TRUE sentence about what they build, opening

@@ -622,10 +622,8 @@ body.v4:not(.v2) { --brand: var(--accent); --on-brand: #fff; }
 .xls tbody tr.on { opacity: 1; }
 body.v4 .toast { position: relative; right: auto; left: auto; bottom: auto; width: fit-content; max-width: 100%; margin: 12px 0 0 auto; }
 .maker { display: flex; align-items: center; gap: 10px; text-align: left; font-size: 12.5px; line-height: 1.3; }
-.maker img { width: 40px; height: 40px; flex: none; }
 .side-foot .maker { margin-bottom: 8px; }
-.intro .maker { justify-content: center; margin-top: 22px; font-size: 14px; }
-.intro .maker img { width: 52px; height: 52px; }
+.intro .maker { justify-content: center; text-align: center; margin-top: 22px; font-size: 14px; }
 .intro-ls { width: 132px; height: 132px; margin: 0 auto 22px; display: block; }
 .end4 .me { display: flex; align-items: center; gap: 14px; max-width: 520px; margin: 20px auto 0; padding: 12px 14px; text-align: left; border: 1px solid var(--border); border-radius: 8px; }
 .end4 .me img { width: 60px; height: 60px; flex: none; }
@@ -647,4 +645,3 @@ body.v4 .toast { position: relative; right: auto; left: auto; bottom: auto; widt
   .xls th, .xls td { padding: 8px 6px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .try-list:not(.used) .try-r:first-child { animation: none; } }
-body.v4:not(.v2) .intro .maker img { display: none; }

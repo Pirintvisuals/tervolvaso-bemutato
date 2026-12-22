@@ -693,7 +693,7 @@ function tryPick(i, byUser) {
 }
 
 const LS_LOGO = 'logos/landscale.png';
-const MAKER = `<div class="maker"><img src="${LS_LOGO}" alt="Landscale"><span>Készítette: <b>Pirint Milán</b><br>Landscale</span></div>`;
+const MAKER = `<div class="maker"><span>Készítette: <b>Pirint Milán</b><br>Landscale</span></div>`;
 
 const ENDV4 = () => {
   const firm = FIRM ? FIRM.name : '', sign = [FIRM && FIRM.contact, firm].filter(Boolean).join('\n');
@@ -721,7 +721,6 @@ const ENDV4 = () => {
 if (V4) {
   $('#bxl').textContent = 'Mennyiségek letöltése (Excel)';
   $('.side-foot').innerHTML = MAKER + '<a href="mailto:milan@landscale.net">milan@landscale.net</a>';
-  if (!FIRM) { const m = $('#bmark'); m.innerHTML = `<img src="${LS_LOGO}" alt="">`; m.classList.add('logo'); }
   const [s1, s2, s3, s4, s5] = SC;
   NAV[1].cnt = '140';
   NAV.push({ t: 'Próbálja ki', cnt: '5' }, { t: 'Excel', cnt: '230' });
